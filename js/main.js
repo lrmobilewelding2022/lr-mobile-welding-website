@@ -37,7 +37,7 @@
     targets.forEach(function (el) { io.observe(el); });
   }
 
-  // ---- Quote form -> /.netlify/functions/lead ----
+  // ---- Quote form -> Cloudflare Worker CRM ----
   var form = document.getElementById('quote-form');
   if (form) {
     var btn = document.getElementById('quote-submit');
@@ -72,7 +72,7 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
       setStatus('Sending your project details…');
 
-      fetch('/.netlify/functions/lead', {
+      fetch('https://lr-crm.luke-b56.workers.dev/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
