@@ -1,12 +1,11 @@
 // LR Mobile Welding & Contracting — lead intake function
-// When a website lead arrives, texts the owner via AT&T email-to-SMS gateway
-// and emails a backup with full details — both sent via Brevo's HTTPS API.
+// When a website lead arrives, emails the owner with full details via Brevo's HTTPS API.
+// Subject is tagged "[LEAD]" so Yahoo Mail can filter into a Leads folder + push notify.
 //
 // Required Netlify environment variables:
 //   BREVO_API_KEY    -> xkeysib-... (Brevo API key)
 //   BREVO_FROM_EMAIL -> the verified sender (e.g. lrmobilewelding@yahoo.com)
 //   BREVO_FROM_NAME  -> display name (e.g. LR Leads Bot)
-//   OWNER_SMS_TO     -> 5129656429@txt.att.net
 //   OWNER_EMAIL_TO   -> lrmobilewelding@yahoo.com
 
 const HEADERS_CORS = {
@@ -112,17 +111,6 @@ exports.handler = async (event) => {
 
   const ts = timestampCT();
 
-  // Build SMS body — keep short. Carriers split long messages, so target ~300 chars.
-  const smsLines = [
-    'NEW LEAD - LR Welding',
-    `${name}` + (phone ? ` | ${phone}` : ''),
-    type ? `Job: ${type}` : null,
-    location ? `Loc: ${location}` : null,
-    email ? `Email: ${email}` : null,
-    details ? `"${details.slice(0, 140)}${details.length > 140 ? '…' : ''}"` : null,
-  ].filter(Boolean);
-  const smsBody = smsLines.join('\n').slice(0, 300);
-
   const emailBody = [
     `New website lead — ${ts}`,
     '',
@@ -140,30 +128,20 @@ exports.handler = async (event) => {
     'Reply to this email is NOT seen by the customer. Reply to them at the address above.',
   ].join('\n');
 
-  // Run both notifications in parallel; don't fail if one channel fails
-  const results = await Promise.allSettled([
-    sendMail({
-      to: process.env.OWNER_SMS_TO,
-      subject: 'LR Lead', // SMS gateway prefixes subject — keep short
-      text: smsBody,
-    }),
-    sendMail({
+  // Send the lead email — subject tagged [LEAD] so Yahoo filter catches it
+  const subject = `[LEAD] ${name}${type ? ' — ' + type : ''}${location ? ' (' + location + ')' : ''}`;
+
+  try {
+    await sendMail({
       to: process.env.OWNER_EMAIL_TO,
-      subject: `New lead: ${name}${type ? ' — ' + type : ''}${location ? ' (' + location + ')' : ''}`,
+      subject,
       text: emailBody,
-    }),
-  ]);
-
-  const status = {
-    sms:   results[0].status,
-    email: results[1].status,
-  };
-  console.log('lead handler results', status, results.map(r => r.status === 'rejected' ? String(r.reason).slice(0, 200) : 'ok'));
-
-  // If both failed, treat as failure so the form retries
-  if (results[0].status === 'rejected' && results[1].status === 'rejected') {
+    });
+  } catch (err) {
+    console.error('lead email failed', String(err).slice(0, 300));
     return bad(502, 'Lead capture failed — please call us at (512) 965-6429.');
   }
 
-  return ok({ status });
+  console.log('lead email sent', { name, type });
+  return ok({ status: 'email_sent' });
 };
