@@ -1,0 +1,17 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/mobile-welding-san-antonio"
+  to = "/mobile-welding-san-antonio.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-san-antonio"
+  to = "/metal-buildings-san-antonio.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-new-braunfels"
+  to = "/metal-buildings-new-braunfels.html"
+  status = 200
