@@ -1,15 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.lrmobileweldingcontracting.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-canyon-lake</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-new-braunfels</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-san-antonio</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-wimberley</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-boerne</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-spring-branch</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-bulverde</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-san-marcos</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-seguin</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/mobile-welding-san-antonio</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/steel-erecting-central-texas</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://www.lrmobileweldingcontracting.com/</loc><lastmod>2026-05-08</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/projects</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/3-bay-metal-building-canyon-lake-tx.jpg</image:loc><image:title>3-Bay Metal Shop - Canyon Lake TX</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/3-bay-metal-garage-driveway-central-texas.jpg</image:loc><image:title>3-Bay Metal Garage with Driveway - Central Texas</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/black-metal-building-canyon-lake.jpg</image:loc><image:title>Black Metal Building - Canyon Lake TX</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/black-steel-building-evening-central-texas.jpg</image:loc><image:title>Black Steel Building at Evening - Central Texas</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/brown-metal-building-with-awning-central-texas.jpg</image:loc><image:title>Brown Metal Building with Awning - Central Texas</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/metal-building-covered-porch-canyon-lake.jpg</image:loc><image:title>Metal Building with Covered Porch - Canyon Lake TX</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/metal-building-rollup-door-walkthrough-door.jpg</image:loc><image:title>Metal Building with Roll-Up and Walk Door</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/metal-building-with-overhang-central-texas.jpg</image:loc><image:title>Metal Building with Overhang - Central Texas</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/metal-building-wood-framing-combo.jpg</image:loc><image:title>Metal Building with Wood Framing Combination</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/metal-garage-cedar-trees-canyon-lake.jpg</image:loc><image:title>Metal Garage Among Cedar Trees - Canyon Lake TX</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/steel-building-frames-panoramic-canyon-lake.jpg</image:loc><image:title>Steel Building Frames Panoramic - Canyon Lake TX</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/steel-building-sun-flare-central-texas.jpg</image:loc><image:title>Steel Building with Sun Flare - Central Texas</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/steel-erecting-sunset-central-texas.jpg</image:loc><image:title>Steel Erecting at Sunset - Central Texas</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/steel-erection-in-progress-central-texas.jpg</image:loc><image:title>Steel Erection In Progress - Central Texas</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/structural-steel-frame-hill-country.jpg</image:loc><image:title>Structural Steel Frame - Texas Hill Country</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/tan-black-metal-building-canyon-lake.jpg</image:loc><image:title>Tan and Black Metal Building - Canyon Lake TX</image:title></image:image>
+    <image:image><image:loc>https://www.lrmobileweldingcontracting.com/images/projects/white-metal-building-with-windows-canyon-lake.jpg</image:loc><image:title>White Metal Building with Windows - Canyon Lake TX</image:title></image:image>
+  </url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-canyon-lake</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-new-braunfels</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-san-antonio</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-wimberley</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-boerne</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-spring-branch</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-bulverde</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-san-marcos</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-seguin</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/mobile-welding-san-antonio</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/steel-erecting-central-texas</loc><lastmod>2026-05-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
 </urlset>
