@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.lrmobileweldingcontracting.com/</loc></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-san-antonio.html</loc></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-new-braunfels.html</loc></url>
-  <url><loc>https://www.lrmobileweldingcontracting.com/mobile-welding-san-antonio.html</loc></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-canyon-lake</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-new-braunfels</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-san-antonio</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-wimberley</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-boerne</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-spring-branch</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-bulverde</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-san-marcos</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/metal-buildings-seguin</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/mobile-welding-san-antonio</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.lrmobileweldingcontracting.com/steel-erecting-central-texas</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
 </urlset>

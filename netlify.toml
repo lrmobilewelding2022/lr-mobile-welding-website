@@ -6,6 +6,8 @@
 [functions]
   node_bundler = "esbuild"
 
+# Pretty URLs (no .html in URL bar) — also helps Google treat each page as canonical.
+
 [[redirects]]
   from = "/mobile-welding-san-antonio"
   to = "/mobile-welding-san-antonio.html"
@@ -19,4 +21,44 @@
 [[redirects]]
   from = "/metal-buildings-new-braunfels"
   to = "/metal-buildings-new-braunfels.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-canyon-lake"
+  to = "/metal-buildings-canyon-lake.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-wimberley"
+  to = "/metal-buildings-wimberley.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-boerne"
+  to = "/metal-buildings-boerne.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-spring-branch"
+  to = "/metal-buildings-spring-branch.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-bulverde"
+  to = "/metal-buildings-bulverde.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-san-marcos"
+  to = "/metal-buildings-san-marcos.html"
+  status = 200
+
+[[redirects]]
+  from = "/metal-buildings-seguin"
+  to = "/metal-buildings-seguin.html"
+  status = 200
+
+[[redirects]]
+  from = "/steel-erecting-central-texas"
+  to = "/steel-erecting-central-texas.html"
   status = 200
