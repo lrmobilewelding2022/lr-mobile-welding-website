@@ -1,17 +1,13 @@
 // LR Mobile Welding & Contracting — lead intake function
 // When a website lead arrives, texts the owner via AT&T email-to-SMS gateway
-// and emails a backup with full details.
+// and emails a backup with full details — both sent via Brevo's HTTPS API.
 //
 // Required Netlify environment variables:
-//   SMTP_USER       -> lrmobilewelding@yahoo.com (sender)
-//   SMTP_PASS       -> Yahoo app password (16 chars, no spaces)
-//   OWNER_SMS_TO    -> 5129656429@txt.att.net
-//   OWNER_EMAIL_TO  -> lrmobilewelding@yahoo.com
-// Optional:
-//   SMTP_HOST  (default smtp.mail.yahoo.com)
-//   SMTP_PORT  (default 465)
-
-const nodemailer = require('nodemailer');
+//   BREVO_API_KEY    -> xkeysib-... (Brevo API key)
+//   BREVO_FROM_EMAIL -> the verified sender (e.g. lrmobilewelding@yahoo.com)
+//   BREVO_FROM_NAME  -> display name (e.g. LR Leads Bot)
+//   OWNER_SMS_TO     -> 5129656429@txt.att.net
+//   OWNER_EMAIL_TO   -> lrmobilewelding@yahoo.com
 
 const HEADERS_CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -50,31 +46,32 @@ function timestampCT() {
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} CT`;
 }
 
-function makeTransporter() {
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  if (!user || !pass) return null;
-  const host = process.env.SMTP_HOST || 'smtp.mail.yahoo.com';
-  const port = parseInt(process.env.SMTP_PORT || '465', 10);
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-  });
-}
-
-async function sendMail(transporter, { to, subject, text }) {
-  if (!transporter || !to) {
-    console.warn('SMTP transporter or recipient missing — skipping');
+async function sendMail({ to, subject, text }) {
+  const apiKey = process.env.BREVO_API_KEY;
+  const fromEmail = process.env.BREVO_FROM_EMAIL;
+  const fromName = process.env.BREVO_FROM_NAME || 'LR Leads Bot';
+  if (!apiKey || !fromEmail || !to) {
+    console.warn('Brevo env or recipient missing — skipping', { hasKey: !!apiKey, hasFrom: !!fromEmail, hasTo: !!to });
     return { skipped: true };
   }
-  await transporter.sendMail({
-    from: `"LR Leads Bot" <${process.env.SMTP_USER}>`,
-    to,
-    subject,
-    text,
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'accept': 'application/json',
+      'api-key': apiKey,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: { name: fromName, email: fromEmail },
+      to: [{ email: to }],
+      subject: subject || '(no subject)',
+      textContent: text,
+    }),
   });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Brevo API ${res.status}: ${errText.slice(0, 200)}`);
+  }
   return { ok: true };
 }
 
@@ -143,16 +140,14 @@ exports.handler = async (event) => {
     'Reply to this email is NOT seen by the customer. Reply to them at the address above.',
   ].join('\n');
 
-  const transporter = makeTransporter();
-
   // Run both notifications in parallel; don't fail if one channel fails
   const results = await Promise.allSettled([
-    sendMail(transporter, {
+    sendMail({
       to: process.env.OWNER_SMS_TO,
-      subject: '', // SMS gateway will prefix subject; keep blank
+      subject: 'LR Lead', // SMS gateway prefixes subject — keep short
       text: smsBody,
     }),
-    sendMail(transporter, {
+    sendMail({
       to: process.env.OWNER_EMAIL_TO,
       subject: `New lead: ${name}${type ? ' — ' + type : ''}${location ? ' (' + location + ')' : ''}`,
       text: emailBody,
