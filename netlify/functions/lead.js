@@ -79,10 +79,12 @@ async function sendMail({ to, subject, text }) {
     console.warn('SMTP env or recipient missing — skipping', { to: !!to });
     return { skipped: true };
   }
+  const host = process.env.SMTP_HOST || 'smtp.mail.yahoo.com';
+  const port = parseInt(process.env.SMTP_PORT || '465', 10);
   const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
+    host,
+    port,
+    secure: port === 465,
     auth: { user, pass },
   });
   await transporter.sendMail({
