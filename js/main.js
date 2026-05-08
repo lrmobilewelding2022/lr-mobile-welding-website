@@ -85,12 +85,12 @@
             if (btn) { btn.textContent = 'Sent ✓'; }
           } else {
             var msg = (r.j && r.j.error) || 'Something went wrong sending the form.';
-            setStatus(msg + ' You can also email lrmobilewelding@yahoo.com or call (512) 965-6429.', 'error');
+            setStatus(msg + ' You can also email luke@lrmobileweldingcontracting.com or call (512) 965-6429.', 'error');
             if (btn) { btn.disabled = false; btn.textContent = 'Send Project Details'; }
           }
         })
         .catch(function () {
-          setStatus('Network error. Please email lrmobilewelding@yahoo.com or call (512) 965-6429.', 'error');
+          setStatus('Network error. Please email luke@lrmobileweldingcontracting.com or call (512) 965-6429.', 'error');
           if (btn) { btn.disabled = false; btn.textContent = 'Send Project Details'; }
         });
     });

@@ -4,9 +4,9 @@
 //
 // Required Netlify environment variables:
 //   BREVO_API_KEY    -> xkeysib-... (Brevo API key)
-//   BREVO_FROM_EMAIL -> the verified sender (e.g. lrmobilewelding@yahoo.com)
+//   BREVO_FROM_EMAIL -> the verified sender (e.g. luke@lrmobileweldingcontracting.com)
 //   BREVO_FROM_NAME  -> display name (e.g. LR Leads Bot)
-//   OWNER_EMAIL_TO   -> lrmobilewelding@yahoo.com
+//   OWNER_EMAIL_TO   -> luke@lrmobileweldingcontracting.com
 
 const HEADERS_CORS = {
   'Access-Control-Allow-Origin': '*',

@@ -65,7 +65,7 @@ Insert a new `<section class="section section-gallery">` between `#mobile` and `
 ### Updating the email or phone
 
 Search-and-replace these literal strings across `index.html`, `css/styles.css`, and `js/main.js`:
-- `lrmobilewelding@yahoo.com`
+- `luke@lrmobileweldingcontracting.com`
 - `(512) 965-6429`
 - `+15129656429` (used in `tel:` and JSON-LD)
 

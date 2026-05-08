@@ -46,7 +46,7 @@ This is a static site. Drop the contents of `lr-mobile-welding-site/` on any sta
 ## What's pre-filled
 
 - **Phone:** (512) 965-6429 — `tel:` links in header, hero, contact, footer.
-- **Email:** lrmobilewelding@yahoo.com — `mailto:` and the quote-form target.
+- **Email:** luke@lrmobileweldingcontracting.com — `mailto:` and the quote-form target.
 - **Service area:** Based in Canyon Lake, TX and serving Central Texas. Street address intentionally omitted.
 - **JSON-LD:** schema.org `LocalBusiness` + `GeneralContractor` with services, area served, founder.
 
