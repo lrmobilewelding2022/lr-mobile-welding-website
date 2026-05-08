@@ -55,3 +55,31 @@ See `HANDOFF.md` for decisions, asset gaps, and the conventions to follow when e
 ## GitHub-backed Netlify source
 
 This repository is intended to be the source for https://lrmobileweldingcontracting.com on Netlify. Keep street address references out of public HTML and structured data.
+
+### One-time Netlify setup
+
+Connect Netlify to this GitHub repo once:
+
+1. In Netlify: **Add new site → Import an existing project → GitHub** and pick `lrmobilewelding2022/lr-mobile-welding-website`.
+2. Branch to deploy: `main`. Build command: *(leave blank)*. Publish directory: `/` (project root). `netlify.toml` already pins these.
+3. Point the production domain (`lrmobileweldingcontracting.com`) at the Netlify site under **Domain management**.
+
+After that, every push to `main` auto-publishes — no Netlify clicks required.
+
+### Publishing edits
+
+Use the helper script to commit and push site edits:
+
+```bash
+scripts/publish.sh                          # commits with a default timestamp message
+scripts/publish.sh "Update services copy"   # commits with your message
+scripts/publish.sh --check                  # runs the address guard only, no commit
+```
+
+What it does:
+
+- Refuses to publish if a US-style street address appears in tracked HTML / JSON / sitemap files (the business address is intentionally kept off the public site).
+- Shows the changed files vs. `origin/main`.
+- Stages everything, commits with the provided message (or a UTC timestamp default), and pushes to `origin main`.
+
+The script holds no secrets and uses your existing `git`/GitHub credentials. Once it pushes to `main`, Netlify rebuilds and the live site updates within a minute or two.
