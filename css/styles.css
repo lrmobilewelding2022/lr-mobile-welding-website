@@ -286,13 +286,13 @@ input, select, textarea { font: inherit; color: inherit; }
 }
 .hero-media img {
   width: 100%; height: 100%; object-fit: cover;
-  filter: brightness(.55) contrast(1.05) saturate(.85);
+  filter: brightness(.42) contrast(1.05) saturate(.85);
 }
 .hero-veil {
   position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, rgba(15,17,19,.55) 0%, rgba(15,17,19,.35) 30%, rgba(15,17,19,.85) 100%),
-    linear-gradient(95deg, rgba(15,17,19,.85) 0%, rgba(15,17,19,.55) 40%, rgba(15,17,19,.05) 70%);
+    linear-gradient(180deg, rgba(15,17,19,.65) 0%, rgba(15,17,19,.50) 30%, rgba(15,17,19,.90) 100%),
+    linear-gradient(95deg, rgba(15,17,19,.90) 0%, rgba(15,17,19,.65) 40%, rgba(15,17,19,.20) 70%);
 }
 .hero-grain {
   position: absolute; inset: 0; pointer-events: none; opacity: .12; mix-blend-mode: overlay;
