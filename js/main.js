@@ -37,44 +37,62 @@
     targets.forEach(function (el) { io.observe(el); });
   }
 
-  // ---- Quote form -> mailto ----
+  // ---- Quote form -> /.netlify/functions/lead ----
   var form = document.getElementById('quote-form');
   if (form) {
+    var btn = document.getElementById('quote-submit');
+    var statusEl = document.getElementById('quote-status');
+
+    function setStatus(msg, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = msg || '';
+      statusEl.className = 'form-status' + (kind ? ' form-status--' + kind : '');
+    }
+
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var fd = new FormData(form);
-      var name     = (fd.get('name')     || '').toString().trim();
-      var phone    = (fd.get('phone')    || '').toString().trim();
-      var email    = (fd.get('email')    || '').toString().trim();
-      var type     = (fd.get('type')     || '').toString().trim();
-      var location = (fd.get('location') || '').toString().trim();
-      var details  = (fd.get('details')  || '').toString().trim();
 
-      if (!name || !email) {
-        alert('Please add your name and email so we can get back to you.');
+      var fd = new FormData(form);
+      var payload = {
+        name:     (fd.get('name')     || '').toString().trim(),
+        phone:    (fd.get('phone')    || '').toString().trim(),
+        email:    (fd.get('email')    || '').toString().trim(),
+        type:     (fd.get('type')     || '').toString().trim(),
+        location: (fd.get('location') || '').toString().trim(),
+        details:  (fd.get('details')  || '').toString().trim(),
+        website:  (fd.get('website')  || '').toString().trim(), // honeypot
+        source:   window.location.href,
+      };
+
+      if (!payload.name || !payload.email) {
+        setStatus('Please add your name and email so we can get back to you.', 'error');
         return;
       }
 
-      var subject = 'Quote request — ' + (type || 'Project') + (location ? ' — ' + location : '');
-      var body = [
-        'Name: ' + name,
-        'Phone: ' + phone,
-        'Email: ' + email,
-        'Project type: ' + type,
-        'Location: ' + location,
-        '',
-        'Details:',
-        details,
-        '',
-        '— Sent from lrmobileweldingcontracting.com'
-      ].join('\r\n');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+      setStatus('Sending your project details…');
 
-      var href = 'mailto:lrmobilewelding@yahoo.com'
-        + '?subject=' + encodeURIComponent(subject)
-        + '&body='   + encodeURIComponent(body);
-
-      // Open mail client
-      window.location.href = href;
+      fetch('/.netlify/functions/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+        .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+        .then(function (r) {
+          if (r.ok && r.j && r.j.ok) {
+            form.reset();
+            setStatus('Got it — we received your project details and will reach out shortly. For urgent jobs, call (512) 965-6429.', 'success');
+            if (btn) { btn.textContent = 'Sent ✓'; }
+          } else {
+            var msg = (r.j && r.j.error) || 'Something went wrong sending the form.';
+            setStatus(msg + ' You can also email lrmobilewelding@yahoo.com or call (512) 965-6429.', 'error');
+            if (btn) { btn.disabled = false; btn.textContent = 'Send Project Details'; }
+          }
+        })
+        .catch(function () {
+          setStatus('Network error. Please email lrmobilewelding@yahoo.com or call (512) 965-6429.', 'error');
+          if (btn) { btn.disabled = false; btn.textContent = 'Send Project Details'; }
+        });
     });
   }
 })();

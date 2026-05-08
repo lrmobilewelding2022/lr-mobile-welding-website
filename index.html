@@ -549,7 +549,12 @@
 
       <form class="quote-form" id="quote-form" novalidate>
         <h3 class="quote-form-title">Project details</h3>
-        <p class="quote-form-note">This form opens your email app pre-filled. Nothing leaves your device until you hit send.</p>
+        <p class="quote-form-note">Send us your project details and we'll get back to you fast — usually same day.</p>
+        <!-- Honeypot field for bots: real users won't see it -->
+        <div class="hp-field" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+          <label>Leave this field empty</label>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
+        </div>
 
         <div class="field">
           <label for="f-name">Your name</label>
@@ -591,8 +596,9 @@
           <textarea id="f-details" name="details" rows="5" placeholder="Size, timing, materials, anything we should know…"></textarea>
         </div>
 
-        <button type="submit" class="btn btn-ember btn-lg btn-block">Send via Email</button>
-        <p class="form-fallback">Trouble with the form? <a href="mailto:lrmobilewelding@yahoo.com">Email us directly →</a></p>
+        <button type="submit" class="btn btn-ember btn-lg btn-block" id="quote-submit">Send Project Details</button>
+        <p class="form-status" id="quote-status" role="status" aria-live="polite"></p>
+        <p class="form-fallback">Trouble with the form? <a href="mailto:lrmobilewelding@yahoo.com">Email us directly →</a> or call <a href="tel:+15129656429">(512) 965-6429</a></p>
       </form>
 
     </div>

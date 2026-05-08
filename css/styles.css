@@ -780,3 +780,8 @@ input, select, textarea { font: inherit; color: inherit; }
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
   .reveal.is-visible { opacity: 1; transform: none; }
 }
+
+/* Quote form status messages */
+.form-status { margin: 12px 0 0; min-height: 1.2em; font-size: 0.95rem; line-height: 1.45; }
+.form-status--success { color: #1f7a3a; font-weight: 600; }
+.form-status--error { color: #b3261e; font-weight: 600; }

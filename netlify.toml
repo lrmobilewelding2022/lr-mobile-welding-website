@@ -1,5 +1,10 @@
 [build]
   publish = "."
+  functions = "netlify/functions"
+  command = "npm install --omit=dev"
+
+[functions]
+  node_bundler = "esbuild"
 
 [[redirects]]
   from = "/mobile-welding-san-antonio"
