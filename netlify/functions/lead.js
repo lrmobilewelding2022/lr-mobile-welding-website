@@ -1,16 +1,16 @@
 // LR Mobile Welding & Contracting — lead intake function
-// Receives a website lead, appends it to the Google Sheet CRM,
-// texts the owner via AT&T email-to-SMS gateway, and emails a backup.
+// Receives a website lead, appends it to the Google Sheet CRM via
+// an Apps Script webhook, texts the owner via AT&T email-to-SMS gateway,
+// and emails a backup.
 //
 // Required Netlify environment variables:
-//   GOOGLE_SHEET_ID            -> the spreadsheet ID
-//   GOOGLE_SERVICE_ACCOUNT_KEY -> full JSON of a Google Cloud service account (one line, escaped)
-//   SMTP_USER                  -> Gmail address used to send notifications
-//   SMTP_PASS                  -> Gmail app password (16 chars, no spaces)
-//   OWNER_SMS_TO               -> 5129656429@txt.att.net
-//   OWNER_EMAIL_TO             -> lrmobilewelding@yahoo.com
+//   APPS_SCRIPT_URL    -> Web App URL from Apps Script deploy
+//   APPS_SCRIPT_SECRET -> Same random string as SHARED_SECRET in the Apps Script
+//   SMTP_USER          -> Gmail address used to send notifications
+//   SMTP_PASS          -> Gmail app password (16 chars, no spaces)
+//   OWNER_SMS_TO       -> 5129656429@txt.att.net
+//   OWNER_EMAIL_TO     -> lrmobilewelding@yahoo.com
 
-const { google } = require('googleapis');
 const nodemailer = require('nodemailer');
 
 const HEADERS_CORS = {
@@ -51,28 +51,25 @@ function timestampCT() {
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} CT`;
 }
 
-async function appendToSheet(row) {
-  const keyRaw = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
-  const sheetId = process.env.GOOGLE_SHEET_ID;
-  if (!keyRaw || !sheetId) {
-    console.warn('Sheets env not configured — skipping sheet write');
+async function appendToSheet(payload) {
+  const url = process.env.APPS_SCRIPT_URL;
+  const secret = process.env.APPS_SCRIPT_SECRET;
+  if (!url || !secret) {
+    console.warn('Apps Script env not configured — skipping sheet write');
     return { skipped: true };
   }
-  const credentials = JSON.parse(keyRaw);
-  const auth = new google.auth.JWT(
-    credentials.client_email,
-    null,
-    credentials.private_key,
-    ['https://www.googleapis.com/auth/spreadsheets']
-  );
-  const sheets = google.sheets({ version: 'v4', auth });
-  await sheets.spreadsheets.values.append({
-    spreadsheetId: sheetId,
-    range: 'Leads!A:M',
-    valueInputOption: 'USER_ENTERED',
-    requestBody: { values: [row] },
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...payload, secret }),
   });
-  return { ok: true };
+  const text = await res.text();
+  let body;
+  try { body = JSON.parse(text); } catch { body = { raw: text }; }
+  if (!res.ok || !body.ok) {
+    throw new Error('Apps Script error: ' + (body.error || res.status));
+  }
+  return body;
 }
 
 async function sendMail({ to, subject, text }) {
@@ -134,9 +131,15 @@ exports.handler = async (event) => {
 
   const ts = timestampCT();
 
-  // Sheet columns:
-  // A Date | B Name | C Phone | D Email | E Service | F Location | G Message | H Source | I Status | J Notes | K Last Contact | L Quote $ | M Close Date
-  const row = [ts, name, phone, email, type, location, details, source, 'New', '', '', '', ''];
+  const sheetPayload = {
+    date: ts,
+    name, phone, email,
+    service: type,
+    location,
+    message: details,
+    source,
+    status: 'New',
+  };
 
   // Build SMS body — keep short. Carriers split long messages, so target ~300 chars.
   const smsLines = [
@@ -168,7 +171,7 @@ exports.handler = async (event) => {
 
   // Run all three in parallel; don't fail the whole request if one channel fails
   const results = await Promise.allSettled([
-    appendToSheet(row),
+    appendToSheet(sheetPayload),
     sendMail({
       to: process.env.OWNER_SMS_TO,
       subject: '', // many SMS gateways prefix the subject; keep blank
