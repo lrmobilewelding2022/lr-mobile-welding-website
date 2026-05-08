@@ -1,15 +1,15 @@
 // LR Mobile Welding & Contracting — lead intake function
-// Receives a website lead, appends it to the Google Sheet CRM via
-// an Apps Script webhook, texts the owner via AT&T email-to-SMS gateway,
-// and emails a backup.
+// When a website lead arrives, texts the owner via AT&T email-to-SMS gateway
+// and emails a backup with full details.
 //
 // Required Netlify environment variables:
-//   APPS_SCRIPT_URL    -> Web App URL from Apps Script deploy
-//   APPS_SCRIPT_SECRET -> Same random string as SHARED_SECRET in the Apps Script
-//   SMTP_USER          -> Gmail address used to send notifications
-//   SMTP_PASS          -> Gmail app password (16 chars, no spaces)
-//   OWNER_SMS_TO       -> 5129656429@txt.att.net
-//   OWNER_EMAIL_TO     -> lrmobilewelding@yahoo.com
+//   SMTP_USER       -> lrmobilewelding@yahoo.com (sender)
+//   SMTP_PASS       -> Yahoo app password (16 chars, no spaces)
+//   OWNER_SMS_TO    -> 5129656429@txt.att.net
+//   OWNER_EMAIL_TO  -> lrmobilewelding@yahoo.com
+// Optional:
+//   SMTP_HOST  (default smtp.mail.yahoo.com)
+//   SMTP_PORT  (default 465)
 
 const nodemailer = require('nodemailer');
 
@@ -40,7 +40,6 @@ function clean(v, max = 1000) {
 }
 
 function timestampCT() {
-  // America/Chicago, ISO-ish for sheet sorting
   const now = new Date();
   const fmt = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Chicago',
@@ -51,44 +50,27 @@ function timestampCT() {
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} CT`;
 }
 
-async function appendToSheet(payload) {
-  const url = process.env.APPS_SCRIPT_URL;
-  const secret = process.env.APPS_SCRIPT_SECRET;
-  if (!url || !secret) {
-    console.warn('Apps Script env not configured — skipping sheet write');
-    return { skipped: true };
-  }
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...payload, secret }),
-  });
-  const text = await res.text();
-  let body;
-  try { body = JSON.parse(text); } catch { body = { raw: text }; }
-  if (!res.ok || !body.ok) {
-    throw new Error('Apps Script error: ' + (body.error || res.status));
-  }
-  return body;
-}
-
-async function sendMail({ to, subject, text }) {
+function makeTransporter() {
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  if (!user || !pass || !to) {
-    console.warn('SMTP env or recipient missing — skipping', { to: !!to });
-    return { skipped: true };
-  }
+  if (!user || !pass) return null;
   const host = process.env.SMTP_HOST || 'smtp.mail.yahoo.com';
   const port = parseInt(process.env.SMTP_PORT || '465', 10);
-  const transporter = nodemailer.createTransport({
+  return nodemailer.createTransport({
     host,
     port,
     secure: port === 465,
     auth: { user, pass },
   });
+}
+
+async function sendMail(transporter, { to, subject, text }) {
+  if (!transporter || !to) {
+    console.warn('SMTP transporter or recipient missing — skipping');
+    return { skipped: true };
+  }
   await transporter.sendMail({
-    from: `"LR Leads Bot" <${user}>`,
+    from: `"LR Leads Bot" <${process.env.SMTP_USER}>`,
     to,
     subject,
     text,
@@ -133,16 +115,6 @@ exports.handler = async (event) => {
 
   const ts = timestampCT();
 
-  const sheetPayload = {
-    date: ts,
-    name, phone, email,
-    service: type,
-    location,
-    message: details,
-    source,
-    status: 'New',
-  };
-
   // Build SMS body — keep short. Carriers split long messages, so target ~300 chars.
   const smsLines = [
     'NEW LEAD - LR Welding',
@@ -168,18 +140,19 @@ exports.handler = async (event) => {
     details || '(none)',
     '',
     '—',
-    'Saved to LR Leads CRM (Google Sheet). Reply to this email is NOT seen by the customer.',
+    'Reply to this email is NOT seen by the customer. Reply to them at the address above.',
   ].join('\n');
 
-  // Run all three in parallel; don't fail the whole request if one channel fails
+  const transporter = makeTransporter();
+
+  // Run both notifications in parallel; don't fail if one channel fails
   const results = await Promise.allSettled([
-    appendToSheet(sheetPayload),
-    sendMail({
+    sendMail(transporter, {
       to: process.env.OWNER_SMS_TO,
-      subject: '', // many SMS gateways prefix the subject; keep blank
+      subject: '', // SMS gateway will prefix subject; keep blank
       text: smsBody,
     }),
-    sendMail({
+    sendMail(transporter, {
       to: process.env.OWNER_EMAIL_TO,
       subject: `New lead: ${name}${type ? ' — ' + type : ''}${location ? ' (' + location + ')' : ''}`,
       text: emailBody,
@@ -187,14 +160,13 @@ exports.handler = async (event) => {
   ]);
 
   const status = {
-    sheet: results[0].status,
-    sms:   results[1].status,
-    email: results[2].status,
+    sms:   results[0].status,
+    email: results[1].status,
   };
   console.log('lead handler results', status, results.map(r => r.status === 'rejected' ? String(r.reason).slice(0, 200) : 'ok'));
 
-  // If sheet AND email both failed, treat as failure so the form retries
-  if (results[0].status === 'rejected' && results[2].status === 'rejected') {
+  // If both failed, treat as failure so the form retries
+  if (results[0].status === 'rejected' && results[1].status === 'rejected') {
     return bad(502, 'Lead capture failed — please call us at (512) 965-6429.');
   }
 
