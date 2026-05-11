@@ -202,7 +202,7 @@ input, select, textarea { font: inherit; color: inherit; }
   color: #fff;
   flex: 0 0 auto;
 }
-.brand-mark { width: 36px; height: 36px; color: #fff; flex: 0 0 36px; }
+.brand-mark { width: 44px; height: 44px; color: #fff; flex: 0 0 44px; border-radius: 8px; object-fit: cover; display: block; }
 .brand-mark .ember-fill { fill: var(--ember); }
 .brand-text {
   display: flex; flex-direction: column; line-height: 1; letter-spacing: 0.04em;
@@ -725,7 +725,7 @@ input, select, textarea { font: inherit; color: inherit; }
 }
 @media (max-width: 800px) { .footer-inner { grid-template-columns: 1fr; } }
 .footer-brand { display: flex; gap: 16px; align-items: flex-start; color: #fff; }
-.footer-brand .brand-mark { width: 44px; height: 44px; flex: 0 0 44px; }
+.footer-brand .brand-mark { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 10px; }
 .footer-name {
   margin: 0 0 4px; font-family: var(--font-display); font-weight: 600; text-transform: uppercase;
   letter-spacing: 0.04em; color: #fff; font-size: var(--text-md);
@@ -772,7 +772,7 @@ input, select, textarea { font: inherit; color: inherit; }
 }
 @media (max-width: 480px) {
   .brand-text { display: none; }
-  .brand-mark { width: 32px; height: 32px; }
+  .brand-mark { width: 40px; height: 40px; flex: 0 0 40px; }
 }
 
 /* Subtle scroll-driven fade */
