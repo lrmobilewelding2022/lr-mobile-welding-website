@@ -305,6 +305,7 @@ def render_page(p):
     <script type="application/ld+json">
     {faq_schema(p)}
     </script>
+    <script src="js/meta-pixel.js" defer></script>
     </head>
     <body>
     <a class="skip-link" href="#main">Skip to content</a>

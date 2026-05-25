@@ -80,6 +80,10 @@
         .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
         .then(function (r) {
           if (r.ok && r.j && r.j.ok) {
+            // Fire Meta Pixel Lead event
+            if (typeof window.lrTrackLead === 'function') {
+              window.lrTrackLead({ project_type: payload.type, location: payload.location });
+            }
             form.reset();
             setStatus('Got it — we received your project details and will reach out shortly. For urgent jobs, call (512) 965-6429.', 'success');
             if (btn) { btn.textContent = 'Sent ✓'; }
