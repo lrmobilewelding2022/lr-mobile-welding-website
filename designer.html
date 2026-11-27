@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Metal Building Designer | LR Mobile Welding & Contracting LLC</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f1318; color: #f1f5f9; }
+    header { background: #161b22; border-bottom: 2px solid #d97706; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header a { color: #f8fafc; text-decoration: none; font-weight: 600; margin-left: 16px; }
+    header a:hover { color: #f59e0b; }
+    .brand { font-size: 1.2rem; font-weight: 800; color: #f59e0b; }
+    .layout { display: grid; grid-template-columns: 1fr 420px; min-height: calc(100vh - 64px); }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } #canvas-wrap { height: 52vh !important; position: relative !important; } }
+    #canvas-wrap { position: sticky; top: 0; background: radial-gradient(circle at center, #1e293b 0%, #0b0f14 100%); height: calc(100vh - 64px); }
+    #building-canvas { width: 100%; height: 100%; display: block; }
+    .hud-top { position: absolute; top: 14px; left: 14px; display: flex; gap: 10px; flex-wrap: wrap; z-index: 10; }
+    .hud-badge { background: rgba(15, 23, 42, 0.88); border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; }
+    .xray-btn { background: #d97706; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .xray-btn.active { background: #0284c7; }
+    .sidebar { background: #161b22; border-left: 1px solid #2d3748; padding: 20px; overflow-y: auto; max-height: calc(100vh - 64px); }
+    h2 { font-size: 1.02rem; color: #f59e0b; margin: 18px 0 10px; border-bottom: 1px solid #2d3748; padding-bottom: 6px; text-transform: uppercase; }
+    h2:first-child { margin-top: 0; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    input[type="range"], select, input[type="text"], input[type="tel"], input[type="email"], textarea { width: 100%; background: #0f1318; border: 1px solid #334155; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 0.9rem; }
+    .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 6px; }
+    .swatch { width: 100%; aspect-ratio: 1; border-radius: 6px; border: 2px solid #334155; cursor: pointer; }
+    .swatch.selected { border: 2px solid #f59e0b; transform: scale(1.12); }
+    .warranty-box { background: #1e293b; border-left: 4px solid #10b981; padding: 12px; border-radius: 6px; margin-top: 12px; font-size: 0.84rem; line-height: 1.45; }
+    .warranty-box strong { color: #34d399; display: block; margin-bottom: 3px; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 9px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 6px; }
+    .btn-submit { background: #d97706; font-size: 1rem; padding: 12px; margin-top: 12px; }
+    .item-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .item-chip { background: #0f1318; border: 1px solid #334155; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; }
+    .item-chip button { background: #dc2626; color: #fff; border: none; padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+    .spec-box { background: #0f1318; border: 1px solid #334155; padding: 12px; border-radius: 6px; font-size: 0.83rem; line-height: 1.5; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 0.88rem; }
+    .check-row input { width: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">LR MOBILE WELDING &amp; CONTRACTING</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="building-types.html">Building Types</a>
+      <a href="projects.html">Projects</a>
+      <a href="financing.html">Financing</a>
+      <a href="about.html">About</a>
+      <a href="tel:+15129656429" style="color:#f59e0b;">(512) 965-6429</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <div id="canvas-wrap">
+      <div class="hud-top">
+        <div class="hud-badge" id="sqft-hud">Ground: 1,200 sq ft | Total: 1,200 sq ft</div>
+        <button class="xray-btn" id="xray-toggle">Interior X-Ray Cutaway: OFF</button>
+      </div>
+      <div id="building-canvas"></div>
+    </div>
+    <div class="sidebar">
+      <h2>1. Main Dimensions &amp; Roof</h2>
+      <div class="row">
+        <div><label>Width: <span id="w-val">30</span> ft</label><input type="range" id="b-width" min="20" max="80" step="2" value="30"></div>
+        <div><label>Length: <span id="l-val">40</span> ft</label><input type="range" id="b-length" min="20" max="150" step="5" value="40"></div>
+      </div>
+      <div class="row">
+        <div><label>Eave Height: <span id="h-val">14</span> ft</label><input type="range" id="b-height" min="10" max="24" step="1" value="14"></div>
+        <div><label>Roof Style</label><select id="roof-style"><option value="gable">Gable Roof</option><option value="hip">Hip Roof (4-Slope)</option><option value="single">Single-Slope / Lean-To</option></select></div>
+      </div>
+      <div class="row"><div><label>Roof Pitch: <span id="p-val">3</span>:12</label><input type="range" id="roof-pitch" min="1" max="4" step="1" value="3"></div><div><label>Overhang (All Sides): <span id="ov-val">1</span> ft</label><input type="range" id="roof-ov" min="0" max="3" step="1" value="1"></div></div><div class="check-row"><input type="checkbox" id="soffit-on" checked> Enclosed Boxed Soffit Underneath Overhangs</div>
+      <h2>2. Sheeting, Roof &amp; Trim Colors</h2>
+      <label>Target Surface to Paint:</label>
+      <select id="color-target">
+        <option value="wall">Wall Sheeting (<span id="lbl-wall">Charcoal Gray</span>)</option>
+        <option value="roof">Roof Panels (<span id="lbl-roof">25-Yr Galvalume Plus</span>)</option>
+        <option value="wainscot">Wainscot 3ft Accent (<span id="lbl-wainscot">Matte Black</span>)</option>
+        <option value="trim">Trim &amp; Corners (<span id="lbl-trim">Matte Black</span>)</option>
+      </select>
+      <div class="check-row"><input type="checkbox" id="wainscot-on"> Enable 3ft Bottom Wainscot Accent Band</div>
+      <div class="swatches" id="swatch-grid"></div>
+      <div class="warranty-box" id="warranty-box">
+        <strong>40-Year Limited Sherwin-Williams WeatherXL Paint Warranty</strong>
+        Fade, Chalk &amp; Peel Protection • 26-Gauge Structural Steel • UL Class 4 Hail Impact Rated • Class 90 Wind Uplift Rated
+      </div>
+      <h2>3. Custom Doors &amp; Windows</h2>
+      <div class="row">
+        <div><label>Opening Type</label><select id="open-type"><option value="rollup">Roll-Up Overhead Door</option><option value="walk">Commercial Walk Door (3x7)</option><option value="double">Double Walk Door (6x7)</option><option value="window">Window</option></select></div>
+        <div><label>Wall Placement</label><select id="open-wall"><option value="front">Front Wall</option><option value="back">Back Wall</option><option value="left">Left Side Wall</option><option value="right">Right Side Wall</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>Width: <span id="ow-val">12</span> ft</label><input type="range" id="open-w" min="3" max="16" step="1" value="12"></div>
+        <div><label>Height: <span id="oh-val">12</span> ft</label><input type="range" id="open-h" min="3" max="16" step="1" value="12"></div>
+      </div>
+      <div><label>Offset Along Wall: <span id="ox-val">0</span> ft</label><input type="range" id="open-x" min="-30" max="30" step="1" value="0"></div>
+      <button class="btn" id="add-opening">+ Add Door / Window</button>
+      <div class="item-list" id="opening-list"></div>
+      <h2>4. Custom Porch / Lean-To</h2>
+      <div class="check-row"><input type="checkbox" id="porch-on"> Add Attached Porch / Lean-To</div>
+      <div class="row">
+        <div><label>Porch Side</label><select id="porch-side"><option value="front">Front</option><option value="back">Back</option><option value="left">Left Side</option><option value="right">Right Side</option><option value="wrap3">Wrap-Around (Front + Sides)</option><option value="wrap4">Full 360° Wrap-Around</option></select></div>
+        <div><label>Depth: <span id="pd-val">10</span> ft</label><input type="range" id="porch-depth" min="6" max="16" step="1" value="10"></div>
+      </div>
+      <div class="row"><div><label>Porch Post Height: <span id="ph-val">10</span> ft</label><input type="range" id="porch-height" min="8" max="16" step="1" value="10"></div><div><label>Porch Pitch: <span id="pp-val">2</span>:12</label><input type="range" id="porch-pitch" min="1" max="4" step="1" value="2"></div></div><div class="check-row"><input type="checkbox" id="porch-slab" checked> Concrete Slab Below Porch</div><div class="check-row"><input type="checkbox" id="porch-soffit"> Enclosed Soffit Underneath Porch</div><h2>5. Interior Steel Mezzanine</h2>
+      <div class="check-row"><input type="checkbox" id="mezz-on"> Add Interior Steel Mezzanine (Toggle X-Ray to View)</div>
+      <div class="row">
+        <div><label>Depth: <span id="md-val">15</span> ft</label><input type="range" id="mezz-depth" min="10" max="40" step="1" value="15"></div>
+        <div><label>Deck Height: <span id="mh-val">9</span> ft</label><input type="range" id="mezz-height" min="8" max="12" step="1" value="9"></div>
+      </div>
+      <h2>6. Live Spec Sheet &amp; Custom Quote</h2>
+      <div class="spec-box" id="spec-summary"></div>
+      <form id="quote-form">
+        <div class="row" style="margin-top:10px;">
+          <div><label>Full Name *</label><input type="text" id="q-name" required></div>
+          <div><label>Phone *</label><input type="tel" id="q-phone" required></div>
+        </div>
+        <div class="row">
+          <div><label>Email *</label><input type="email" id="q-email" required></div>
+          <div><label>City / County *</label><input type="text" id="q-city" required></div>
+        </div>
+        <div class="check-row"><input type="checkbox" id="q-slab" checked> Include Concrete Slab Quote</div>
+        <label>Project Notes</label>
+        <textarea id="q-notes" rows="2"></textarea>
+        <button type="submit" class="btn btn-submit">Request Custom Quote for This 3D Design</button>
+        <div id="quote-status" style="margin-top:10px; font-size:0.88rem; color:#34d399; font-weight:600;"></div>
+      </form>
+    </div>
+  </div>
+  <script src="js/three.min.js"></script><script src="js/designer3d.js"></script></body>
+</html<label>Select Porch Sides (Any Combination)</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;font-size:13px;"><label><input type="checkbox" id="ps-front" checked> Front</label><label><input type="checkbox" id="ps-back"> Back</label><label><input type="checkbox" id="ps-left" checked> Left</label><label><input type="checkbox" id="ps-right" checked> Right</label></div><div class="row"><div><label>Porch Depth: <span id="pd-val">10</span> ft</label><input type="range" id="porch-depth" min="6" max="20" step="1" value="10"></div><div><label>Porch Length: <span id="pl-val">100</span>% of Wall</label><input type="range" id="porch-len-pct" min="25" max="100" step="5" value="100"></div></div><div style="margin-bottom:8px;"><label>Porch Offset (Partial Length): <span id="po-val">0</span> ft</label><input type="range" id="porch-off" min="-40" max="40" step="1" value="0"></div><div class="row"><div><label>Porch Post Height: <span id="ph-val">10</span> ft</label><input type="range" id="porch-height" min="8" max="16" step="1" value="10"></div><div><label>Porch Pitch: <span id="pp-val">2</span>:12</label><input type="range" id="porch-pitch" min="1" max="4" step="1" value="2"></div></div><div class="check-row"><input type="checkbox" id="porch-slab" checked> Concrete Slab Below Porch</div><div class="check-row"><input type="checkbox" id="porch-soffit"> Enclosed Soffit Underneath Porch</div><h2>5. Interior Steel Mezzanine</h2>
+      <div class="check-row"><input type="checkbox" id="mezz-on"> Add Interior Steel Mezzanine (Toggle X-Ray to View)</div>
+      <div class="row">
+        <div><label>Depth: <span id="md-val">15</span> ft</label><input type="range" id="mezz-depth" min="10" max="40" step="1" value="15"></div>
+        <div><label>Deck Height: <span id="mh-val">9</span> ft</label><input type="range" id="mezz-height" min="8" max="12" step="1" value="9"></div>
+      </div>
+      <h2>6. Live Spec Sheet &amp; Custom Quote</h2>
+      <div class="spec-box" id="spec-summary"></div>
+      <form id="quote-form">
+        <div class="row" style="margin-top:10px;">
+          <div><label>Full Name *</label><input type="text" id="q-name" required></div>
+          <div><label>Phone *</label><input type="tel" id="q-phone" required></div>
+        </div>
+        <div class="row">
+          <div><label>Email *</label><input type="email" id="q-email" required></div>
+          <div><label>City / County *</label><input type="text" id="q-city" required></div>
+        </div>
+        <div class="check-row"><input type="checkbox" id="q-slab" checked> Include Concrete Slab Quote</div>
+        <label>Project Notes</label>
+        <textarea id="q-notes" rows="2"></textarea>
+        <button type="submit" class="btn btn-submit">Request Custom Quote for This 3D Design</button>
+        <div id="quote-status" style="margin-top:10px; font-size:0.88rem; color:#34d399; font-weight:600;"></div>
+      </form>
+    </div>
+  </div>
+  <script src="js/three.min.js"></script><script src="js/designer3d.js"></script></body>
+</html<label>Select Porch Sides (Any Combination)</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;font-size:13px;"><label><input type="checkbox" id="ps-front" checked> Front</label><label><input type="checkbox" id="ps-back"> Back</label><label><input type="checkbox" id="ps-left" checked> Left</label><label><input type="checkbox" id="ps-right" checked> Right</label></div><div class="row"><div><label>Porch Depth: <span id="pd-val">10</span> ft</label><input type="range" id="porch-depth" min="6" max="20" step="1" value="10"></div><div><label>Porch Length: <span id="pl-val">100</span>% of Wall</label><input type="range" id="porch-len-pct" min="25" max="100" step="5" value="100"></div></div><div style="margin-bottom:8px;"><label>Porch Offset (Partial Length): <span id="po-val">0</span> ft</label><input type="range" id="porch-off" min="-40" max="40" step="1" value="0"></div><div class="row"><div><label>Porch Post Height: <span id="ph-val">10</span> ft</label><input type="range" id="porch-height" min="8" max="16" step="1" value="10"></div><div><label>Porch Pitch: <span id="pp-val">2</span>:12</label><input type="range" id="porch-pitch" min="1" max="4" step="1" value="2"></div></div><div class="check-row"><input type="checkbox" id="porch-slab" checked> Concrete Slab Below Porch</div><div class="check-row"><input type="checkbox" id="porch-soffit"> Enclosed Soffit Underneath Porch</div><h2>5. Interior Steel Mezzanine</h2>
+      <div class="check-row"><input type="checkbox" id="mezz-on"> Add Interior Steel Mezzanine (Toggle X-Ray to View)</div>
+      <div class="row">
+        <div><label>Depth: <span id="md-val">15</span> ft</label><input type="range" id="mezz-depth" min="10" max="40" step="1" value="15"></div>
+        <div><label>Deck Height: <span id="mh-val">9</span> ft</label><input type="range" id="mezz-height" min="8" max="12" step="1" value="9"></div>
+      </div>
+      <h2>6. Live Spec Sheet &amp; Custom Quote</h2>
+      <div class="spec-box" id="spec-summary"></div>
+      <form id="quote-form">
+        <div class="row" style="margin-top:10px;">
+          <div><label>Full Name *</label><input type="text" id="q-name" required></div>
+          <div><label>Phone *</label><input type="tel" id="q-phone" required></div>
+        </div>
+        <div class="row">
+          <div><label>Email *</label><input type="email" id="q-email" required></div>
+          <div><label>City / County *</label><input type="text" id="q-city" required></div>
+        </div>
+        <div class="check-row"><input type="checkbox" id="q-slab" checked> Include Concrete Slab Quote</div>
+        <label>Project Notes</label>
+        <textarea id="q-notes" rows="2"></textarea>
+        <button type="submit" class="btn btn-submit">Request Custom Quote for This 3D Design</button>
+        <div id="quote-status" style="margin-top:10px; font-size:0.88rem; color:#34d399; font-weight:600;"></div>
+      </form>
+    </div>
+  </div>
+  <script src="js/three.min.js"></script><script src="js/designer3d.js"></script></body>
+</html<label>Select Porch Sides (Any Combination)</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;font-size:13px;"><label><input type="checkbox" id="ps-front" checked> Front</label><label><input type="checkbox" id="ps-back"> Back</label><label><input type="checkbox" id="ps-left" checked> Left</label><label><input type="checkbox" id="ps-right" checked> Right</label></div><div class="row"><div><label>Porch Depth: <span id="pd-val">10</span> ft</label><input type="range" id="porch-depth" min="6" max="20" step="1" value="10"></div><div><label>Porch Length: <span id="pl-val">100</span>% of Wall</label><input type="range" id="porch-len-pct" min="25" max="100" step="5" value="100"></div></div><div style="margin-bottom:8px;"><label>Porch Offset (Partial Length): <span id="po-val">0</span> ft</label><input type="range" id="porch-off" min="-40" max="40" step="1" value="0"></div><div class="row"><div><label>Porch Post Height: <span id="ph-val">10</span> ft</label><input type="range" id="porch-height" min="8" max="16" step="1" value="10"></div><div><label>Porch Pitch: <span id="pp-val">2</span>:12</label><input type="range" id="porch-pitch" min="1" max="4" step="1" value="2"></div></div><div class="check-row"><input type="checkbox" id="porch-slab" checked> Concrete Slab Below Porch</div><div class="check-row"><input type="checkbox" id="porch-soffit"> Enclosed Soffit Underneath Porch</div><h2>5. Interior Steel Mezzanine</h2>
+      <div class="check-row"><input type="checkbox" id="mezz-on"> Add Interior Steel Mezzanine (Toggle X-Ray to View)</div>
+      <div class="row">
+        <div><label>Depth: <span id="md-val">15</span> ft</label><input type="range" id="mezz-depth" min="10" max="40" step="1" value="15"></div>
+        <div><label>Deck Height: <span id="mh-val">9</span> ft</label><input type="range" id="mezz-height" min="8" max="12" step="1" value="9"></div>
+      </div>
+      <h2>6. Live Spec Sheet &amp; Custom Quote</h2>
+      <div class="spec-box" id="spec-summary"></div>
+      <form id="quote-form">
+        <div class="row" style="margin-top:10px;">
+          <div><label>Full Name *</label><input type="text" id="q-name" required></div>
+          <div><label>Phone *</label><input type="tel" id="q-phone" required></div>
+        </div>
+        <div class="row">
+          <div><label>Email *</label><input type="email" id="q-email" required></div>
+          <div><label>City / County *</label><input type="text" id="q-city" required></div>
+        </div>
+        <div class="check-row"><input type="checkbox" id="q-slab" checked> Include Concrete Slab Quote</div>
+        <label>Project Notes</label>
+        <textarea id="q-notes" rows="2"></textarea>
+        <button type="submit" class="btn btn-submit">Request Custom Quote for This 3D Design</button>
+        <div id="quote-status" style="margin-top:10px; font-size:0.88rem; color:#34d399; font-weight:600;"></div>
+      </form>
+    </div>
+  </div>
+  <script src="js/three.min.js"></script><script src="js/designer3d.js"></script></body>
+</html>
