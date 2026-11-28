@@ -19,7 +19,13 @@ const COLORS = [
 let scene, camera, renderer;
 let buildingGroup, interiorGroup, exteriorGroup, porchGroup, dimGroup;
 let textures = {};
-let openings = [];
+let openings = [
+    { type: 'rollup', wall: 'front', w: 10, h: 10, x: -9 },
+    { type: 'rollup', wall: 'front', w: 10, h: 10, x: 9 },
+    { type: 'walk', wall: 'front', w: 3, h: 7, x: 0 },
+    { type: 'window', wall: 'right', w: 4, h: 3, x: -10 },
+    { type: 'window', wall: 'right', w: 4, h: 3, x: 10 }
+];
 let currentPorchSide = 'front';
 let cameraControl = { theta: 0.78, phi: 1.02, radius: 110 };
 let cameraTargetY = 8;
@@ -483,6 +489,7 @@ function initUI() {
         });
     }
 
+    updateOpeningList();
     updateLabels();
 }
 
@@ -779,6 +786,11 @@ function makePanelMaterials() {
         transparent: xray, opacity: xray ? 0.32 : 1, depthWrite: !xray,
         side: THREE.DoubleSide
     });
+    const trimEdgeMat = new THREE.MeshStandardMaterial({
+        color: '#8d97a1', metalness: 0.5, roughness: 0.38,
+        transparent: xray, opacity: xray ? 0.45 : 1, depthWrite: !xray,
+        side: THREE.DoubleSide
+    });
     const soffitMat = new THREE.MeshStandardMaterial({
         color: '#a8adb2', metalness: 0.3, roughness: 0.68,
         bumpMap: repeatedTexture(textures.rib, 1, 1), bumpScale: 0.035,
@@ -799,7 +811,7 @@ function makePanelMaterials() {
     const gravelMat = new THREE.MeshStandardMaterial({ map: gravelTex, color: '#ffffff', roughness: 1, metalness: 0 });
     ownTexture(gravelMat, gravelTex);
 
-    return { wallMat, roofMat, wainMat, trimMat, soffitMat, steelMat, slabMat, gravelMat };
+    return { wallMat, roofMat, wainMat, trimMat, trimEdgeMat, soffitMat, steelMat, slabMat, gravelMat };
 }
 
 function roofProfile() {
@@ -830,8 +842,9 @@ function updateBuilding() {
     addBox([w, 0.5, l], [0, -0.25, 0], mats.slabMat, exteriorGroup);
     createApron(w, l, mats.gravelMat);
     createWalls(w, l, h, mats.wallMat, mats.wainMat, mats.trimMat);
-    createRoof(mats.roofMat, mats.trimMat, profile);
+    createRoof(mats.roofMat, mats.trimMat, mats.trimEdgeMat, profile);
     createSoffits(mats.soffitMat, mats.trimMat, profile);
+    createTrim(w, l, h, mats.trimMat, mats.trimEdgeMat, profile);
     createFraming(mats.steelMat, profile);
     createOpenings(w, l, h, mats.trimMat);
     createPorches(w, l, mats.roofMat, mats.trimMat, mats.steelMat, mats.slabMat, mats.soffitMat);
@@ -949,8 +962,8 @@ function createWalls(w, l, h, wallMat, wainMat, trimMat) {
     exteriorGroup.add(right);
 }
 
-function createRoof(roofMat, trimMat, profile) {
-    const { halfW, pitch, span, len, tipY, ridgeY, ridgeHalf } = profile;
+function createRoof(roofMat, trimMat, edgeMat, profile) {
+    const { pitch, span, len, tipY, ridgeY, ridgeHalf } = profile;
     const style = config.roofStyle;
 
     if (style === 'gable') {
@@ -958,13 +971,23 @@ function createRoof(roofMat, trimMat, profile) {
         addQuad([[0, ridgeY, -len], [0, ridgeY, len], [span, tipY, len], [span, tipY, -len]], roofMat, exteriorGroup);
         const angle = Math.atan(pitch);
         const capW = 1.15;
-        addBox([capW, 0.12, len * 2], [-capW * Math.cos(angle) / 2, ridgeY + 0.06, 0], trimMat, exteriorGroup, [0, 0, angle]);
-        addBox([capW, 0.12, len * 2], [capW * Math.cos(angle) / 2, ridgeY + 0.06, 0], trimMat, exteriorGroup, [0, 0, -angle]);
-        [len, -len].forEach(z => {
-            addBeamBetween([-span, tipY, z], [0, ridgeY + 0.05, z], 0.3, trimMat, exteriorGroup);
-            addBeamBetween([0, ridgeY + 0.05, z], [span, tipY, z], 0.3, trimMat, exteriorGroup);
+        [-1, 1].forEach(side => {
+            const centerX = side * capW * Math.cos(angle) / 2;
+            const rot = side < 0 ? angle : -angle;
+            addBox([capW, 0.16, len * 2], [centerX, ridgeY + 0.14, 0], trimMat, exteriorGroup, [0, 0, rot]);
+            addBox([capW * 0.4, 0.06, len * 2], [centerX, ridgeY + 0.24, 0], edgeMat, exteriorGroup, [0, 0, rot]);
         });
-        [span, -span].forEach(x => addBox([0.22, 0.42, len * 2], [x, tipY + 0.04, 0], trimMat, exteriorGroup));
+        [len, -len].forEach(z => {
+            addBeamBetween([-span, tipY, z], [0, ridgeY + 0.12, z], 0.42, trimMat, exteriorGroup);
+            addBeamBetween([0, ridgeY + 0.12, z], [span, tipY, z], 0.42, trimMat, exteriorGroup);
+            const zOut = z + Math.sign(z) * 0.16;
+            addBeamBetween([-span, tipY, zOut], [0, ridgeY + 0.18, zOut], 0.12, edgeMat, exteriorGroup);
+            addBeamBetween([0, ridgeY + 0.18, zOut], [span, tipY, zOut], 0.12, edgeMat, exteriorGroup);
+        });
+        [span, -span].forEach(x => {
+            addBox([0.3, 0.5, len * 2], [x, tipY + 0.06, 0], trimMat, exteriorGroup);
+            addBox([0.1, 0.1, len * 2], [x + Math.sign(x) * 0.2, tipY + 0.28, 0], edgeMat, exteriorGroup);
+        });
         return;
     }
 
@@ -974,19 +997,34 @@ function createRoof(roofMat, trimMat, profile) {
         addQuad([[-span, tipY, len], [span, tipY, len], [ridgeHalf, hipY, ridgeHalf], [-ridgeHalf, hipY, ridgeHalf]], roofMat, exteriorGroup);
         addQuad([[-span, tipY, -len], [-ridgeHalf, hipY, -ridgeHalf], [-ridgeHalf, hipY, ridgeHalf], [-span, tipY, len]], roofMat, exteriorGroup);
         addQuad([[span, tipY, -len], [ridgeHalf, hipY, -ridgeHalf], [ridgeHalf, hipY, ridgeHalf], [span, tipY, len]], roofMat, exteriorGroup);
-        if (ridgeHalf > 0.5) addBox([0.7, 0.16, ridgeHalf * 2], [0, hipY + 0.06, 0], trimMat, exteriorGroup);
+        if (ridgeHalf > 0.5) {
+            addBox([0.8, 0.18, ridgeHalf * 2], [0, hipY + 0.14, 0], trimMat, exteriorGroup);
+            addBox([0.3, 0.06, ridgeHalf * 2], [0, hipY + 0.25, 0], edgeMat, exteriorGroup);
+        }
         [[-len, -ridgeHalf], [len, ridgeHalf]].forEach(([z, rz]) => {
-            addBeamBetween([-span, tipY, z], [-ridgeHalf, hipY, rz], 0.28, trimMat, exteriorGroup);
-            addBeamBetween([span, tipY, z], [ridgeHalf, hipY, rz], 0.28, trimMat, exteriorGroup);
+            addBeamBetween([-span, tipY, z], [-ridgeHalf, hipY, rz], 0.36, trimMat, exteriorGroup);
+            addBeamBetween([span, tipY, z], [ridgeHalf, hipY, rz], 0.36, trimMat, exteriorGroup);
+            const zOut = z + Math.sign(z) * 0.14;
+            addBeamBetween([-span, tipY, zOut], [-ridgeHalf, hipY, zOut], 0.1, edgeMat, exteriorGroup);
+            addBeamBetween([span, tipY, zOut], [ridgeHalf, hipY, zOut], 0.1, edgeMat, exteriorGroup);
         });
-        [span, -span].forEach(x => addBox([0.22, 0.42, len * 2], [x, tipY + 0.04, 0], trimMat, exteriorGroup));
+        [span, -span].forEach(x => {
+            addBox([0.3, 0.5, len * 2], [x, tipY + 0.06, 0], trimMat, exteriorGroup);
+            addBox([0.1, 0.1, len * 2], [x + Math.sign(x) * 0.2, tipY + 0.28, 0], edgeMat, exteriorGroup);
+        });
         return;
     }
 
     addQuad([[-span, tipY, -len], [-span, tipY, len], [span, ridgeY, len], [span, ridgeY, -len]], roofMat, exteriorGroup);
-    addBox([0.5, 0.3, len * 2], [span, ridgeY + 0.04, 0], trimMat, exteriorGroup);
-    addBox([0.22, 0.42, len * 2], [-span, tipY + 0.04, 0], trimMat, exteriorGroup);
-    [len, -len].forEach(z => addBeamBetween([-span, tipY, z], [span, ridgeY, z], 0.28, trimMat, exteriorGroup));
+    addBox([0.6, 0.36, len * 2], [span, ridgeY + 0.12, 0], trimMat, exteriorGroup);
+    addBox([0.22, 0.08, len * 2], [span + 0.2, ridgeY + 0.32, 0], edgeMat, exteriorGroup);
+    addBox([0.3, 0.5, len * 2], [-span, tipY + 0.06, 0], trimMat, exteriorGroup);
+    addBox([0.1, 0.1, len * 2], [-span - 0.2, tipY + 0.28, 0], edgeMat, exteriorGroup);
+    [len, -len].forEach(z => {
+        addBeamBetween([-span, tipY, z], [span, ridgeY + 0.1, z], 0.36, trimMat, exteriorGroup);
+        const zOut = z + Math.sign(z) * 0.14;
+        addBeamBetween([-span, tipY, zOut], [span, ridgeY + 0.16, zOut], 0.1, edgeMat, exteriorGroup);
+    });
 }
 
 function createSoffits(soffitMat, trimMat, profile) {
@@ -1010,6 +1048,38 @@ function createSoffits(soffitMat, trimMat, profile) {
         addBox([span * 2, 0.1, ov], [0, y, -halfL - ov / 2], soffitMat, exteriorGroup);
         addBox([span * 2, 0.18, 0.2], [0, y + 0.05, len], trimMat, exteriorGroup);
         addBox([span * 2, 0.18, 0.2], [0, y + 0.05, -len], trimMat, exteriorGroup);
+    }
+}
+
+function createTrim(w, l, h, trimMat, edgeMat, profile) {
+    const { halfW, halfL, pitch } = profile;
+    const out = 0.16;
+    const sideRise = config.roofStyle === 'single' ? w * pitch : 0;
+    const leftEaveY = h;
+    const rightEaveY = h + sideRise;
+
+    [-1, 1].forEach(sx => {
+        [-1, 1].forEach(sz => {
+            const x = sx * (halfW + out);
+            const z = sz * (halfL + out);
+            const cornerHeight = sx > 0 ? rightEaveY : leftEaveY;
+            addBox([0.38, cornerHeight, 0.38], [x, cornerHeight / 2, z], trimMat, exteriorGroup);
+            addBox([0.1, Math.max(1, cornerHeight - 0.4), 0.1], [x + sx * 0.24, cornerHeight / 2, z + sz * 0.24], edgeMat, exteriorGroup);
+        });
+    });
+
+    addBox([w + 0.7, 0.48, 0.32], [0, 0.24, halfL + out], trimMat, exteriorGroup);
+    addBox([w + 0.7, 0.48, 0.32], [0, 0.24, -halfL - out], trimMat, exteriorGroup);
+    addBox([0.32, 0.48, l + 0.7], [halfW + out, 0.24, 0], trimMat, exteriorGroup);
+    addBox([0.32, 0.48, l + 0.7], [-halfW - out, 0.24, 0], trimMat, exteriorGroup);
+    addBox([w + 0.4, 0.08, 0.1], [0, 0.5, halfL + out + 0.2], edgeMat, exteriorGroup);
+    addBox([0.1, 0.08, l + 0.4], [halfW + out + 0.2, 0.5, 0], edgeMat, exteriorGroup);
+
+    addBox([0.34, 0.34, l + 0.5], [-halfW - out, leftEaveY - 0.06, 0], trimMat, exteriorGroup);
+    addBox([0.34, 0.34, l + 0.5], [halfW + out, rightEaveY - 0.06, 0], trimMat, exteriorGroup);
+    if (config.roofStyle !== 'single') {
+        addBox([w + 0.5, 0.34, 0.34], [0, h - 0.06, halfL + out], trimMat, exteriorGroup);
+        addBox([w + 0.5, 0.34, 0.34], [0, h - 0.06, -halfL - out], trimMat, exteriorGroup);
     }
 }
 
@@ -1238,7 +1308,7 @@ function addDimension(a, b, label, dimMat) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
     const horizontalX = Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= Math.abs(dz);
     const horizontalZ = Math.abs(dz) > Math.abs(dx) && Math.abs(dz) >= Math.abs(dy);
-    const tick = 0.9;
+    const tick = 0.7;
     [a, b].forEach(point => {
         const p = new THREE.Vector3(point[0], point[1], point[2]);
         if (horizontalX) points.push(p.clone().add(new THREE.Vector3(0, tick, 0)), p.clone().add(new THREE.Vector3(0, -tick, 0)));
@@ -1254,8 +1324,8 @@ function addDimension(a, b, label, dimMat) {
     const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, fog: false });
     ownTexture(spriteMat, texture);
     const sprite = new THREE.Sprite(spriteMat);
-    sprite.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2.1, (a[2] + b[2]) / 2);
-    sprite.scale.set(9, 2, 1);
+    sprite.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 1.6, (a[2] + b[2]) / 2);
+    sprite.scale.set(6.4, 1.4, 1);
     sprite.renderOrder = 9;
     dimGroup.add(sprite);
 }
@@ -1263,16 +1333,16 @@ function addDimension(a, b, label, dimMat) {
 function createDimensions(w, l, h, profile) {
     const { halfW, halfL, span, len, ridgeY } = profile;
     const dimMat = new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.92, depthTest: false, fog: false });
-    const frontZ = len + 3;
-    const sideX = span + 3;
+    const frontZ = len + 5;
+    const sideX = span + 5;
 
     addDimension([-halfW, 0.7, frontZ], [halfW, 0.7, frontZ], w + ' FT WIDTH', dimMat);
     addDimension([sideX, 0.7, -halfL], [sideX, 0.7, halfL], l + ' FT LENGTH', dimMat);
     addDimension([-sideX, 0, -frontZ], [-sideX, h, -frontZ], h + ' FT EAVE', dimMat);
     const pitchX = -halfW * 0.75;
     const pitchY = h + (halfW + pitchX) * (config.roofPitch / 12);
-    addDimension([pitchX, pitchY, len + 1],
-        [0, ridgeY, len + 1], config.roofPitch + ':12 PITCH', dimMat);
+    addDimension([pitchX, pitchY, len + 2],
+        [0, ridgeY, len + 2], config.roofPitch + ':12 PITCH', dimMat);
     if (config.overhang > 0) {
         addDimension([halfW, 0.7, halfL], [span, 0.7, halfL], config.overhang + ' FT OVERHANG', dimMat);
     }
