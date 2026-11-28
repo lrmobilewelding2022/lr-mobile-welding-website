@@ -24,6 +24,10 @@ let currentPorchSide = 'front';
 let cameraControl = { theta: 0.78, phi: 1.02, radius: 110 };
 let cameraTargetY = 8;
 
+const FRAME_WALL_INSET = 0.45;
+const FRAME_ROOF_DROP = 0.35;
+const FRAME_MEMBER_CLEARANCE = 0.3;
+
 function makePorch() {
     return { active: false, depth: 10, lenPct: 100, offset: 0, height: 10, pitch: 2, slab: true, soffit: false };
 }
@@ -817,6 +821,7 @@ function updateBuilding() {
     clearGroup(exteriorGroup);
     clearGroup(porchGroup);
     clearGroup(dimGroup);
+    interiorGroup.visible = config.xray;
 
     const w = config.width, l = config.length, h = config.height;
     const mats = makePanelMaterials();
@@ -824,7 +829,7 @@ function updateBuilding() {
 
     addBox([w, 0.5, l], [0, -0.25, 0], mats.slabMat, exteriorGroup);
     createApron(w, l, mats.gravelMat);
-    createWalls(w, l, h, mats.wallMat, mats.wainMat);
+    createWalls(w, l, h, mats.wallMat, mats.wainMat, mats.trimMat);
     createRoof(mats.roofMat, mats.trimMat, profile);
     createSoffits(mats.soffitMat, mats.trimMat, profile);
     createFraming(mats.steelMat, profile);
@@ -854,12 +859,25 @@ function scalePlaneUV(geometry, su, sv) {
     return geometry;
 }
 
-function createWalls(w, l, h, wallMat, wainMat) {
+function createWalls(w, l, h, wallMat, wainMat, trimMat) {
     const halfW = w / 2, halfL = l / 2;
+    const pitch = config.roofPitch / 12;
 
-    const makeWall = (width, name) => {
+    const addShapePanel = (group, mat, points) => {
+        const shape = new THREE.Shape();
+        shape.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
+        shape.closePath();
+        const mesh = new THREE.Mesh(scalePlaneUV(new THREE.ShapeGeometry(shape), 0.25, 0.25), mat);
+        mesh.position.y = h;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        group.add(mesh);
+    };
+
+    const makeWall = (width, name, wallHeight) => {
         const group = new THREE.Group();
-        const addPanel = (mat, panelW, panelH, y) => {
+        const addPanel = (mat, panelH, y) => {
             const geo = scalePlaneUV(new THREE.PlaneGeometry(width, panelH), width / 4, panelH / 4);
             const mesh = new THREE.Mesh(geo, mat);
             mesh.position.y = y;
@@ -867,55 +885,65 @@ function createWalls(w, l, h, wallMat, wainMat) {
             mesh.receiveShadow = true;
             group.add(mesh);
         };
-        if (config.wainscotOn && h > 3) {
-            addPanel(wainMat, width, 3, 1.5);
-            addPanel(wallMat, width, h - 3, 3 + (h - 3) / 2);
+        if (config.wainscotOn && wallHeight > 3) {
+            addPanel(wainMat, 3, 1.5);
+            addPanel(wallMat, wallHeight - 3, 3 + (wallHeight - 3) / 2);
         } else {
-            addPanel(wallMat, width, h, h / 2);
+            addPanel(wallMat, wallHeight, wallHeight / 2);
         }
 
         if (config.roofStyle === 'gable' && (name === 'front' || name === 'back')) {
-            const peakH = halfW * (config.roofPitch / 12);
-            const shape = new THREE.Shape();
-            shape.moveTo(-width / 2, 0);
-            shape.lineTo(width / 2, 0);
-            shape.lineTo(0, peakH);
-            shape.lineTo(-width / 2, 0);
-            const peak = new THREE.Mesh(new THREE.ShapeGeometry(shape), wallMat);
-            peak.position.y = h;
-            peak.castShadow = true;
-            peak.receiveShadow = true;
-            group.add(peak);
+            const peakH = halfW * pitch;
+            const band = config.wainscotOn ? Math.min(3, peakH) : 0;
+            if (band > 0) {
+                if (band >= peakH - 0.001) {
+                    addShapePanel(group, wainMat, [[-width / 2, 0], [width / 2, 0], [0, peakH]]);
+                } else {
+                    const half = (width / 2) * (1 - band / peakH);
+                    addShapePanel(group, wainMat, [[-width / 2, 0], [width / 2, 0], [half, band], [-half, band]]);
+                }
+            }
+            if (band < peakH - 0.001) {
+                const half = (width / 2) * (1 - band / peakH);
+                addShapePanel(group, wallMat, [[-half, band], [half, band], [0, peakH]]);
+            }
+            addBeamBetween([-width / 2, 0, 0.07], [0, peakH, 0.07], 0.3, trimMat, group);
+            addBeamBetween([width / 2, 0, 0.07], [0, peakH, 0.07], 0.3, trimMat, group);
         }
 
         if (config.roofStyle === 'single' && (name === 'front' || name === 'back')) {
-            const rise = width * (config.roofPitch / 12);
-            const shape = new THREE.Shape();
-            shape.moveTo(-width / 2, 0);
-            shape.lineTo(width / 2, 0);
-            shape.lineTo(width / 2, rise);
-            shape.lineTo(-width / 2, 0);
-            const panel = new THREE.Mesh(new THREE.ShapeGeometry(shape), wallMat);
-            panel.position.y = h;
-            panel.castShadow = true;
-            panel.receiveShadow = true;
-            group.add(panel);
+            const rise = width * pitch;
+            const xLeftAt = y => -width / 2 + y / pitch;
+            const band = config.wainscotOn ? Math.min(3, rise) : 0;
+            if (band > 0) {
+                if (band >= rise - 0.001) {
+                    addShapePanel(group, wainMat, [[-width / 2, 0], [width / 2, 0], [width / 2, rise]]);
+                } else {
+                    addShapePanel(group, wainMat, [[-width / 2, 0], [width / 2, 0], [width / 2, band], [xLeftAt(band), band]]);
+                }
+            }
+            if (band < rise - 0.001) {
+                addShapePanel(group, wallMat, [[xLeftAt(band), band], [width / 2, band], [width / 2, rise]]);
+            }
+            addBeamBetween([-width / 2, 0, 0.07], [width / 2, rise, 0.07], 0.3, trimMat, group);
+            addBeamBetween([width / 2, 0, 0.07], [width / 2, rise, 0.07], 0.3, trimMat, group);
         }
         return group;
     };
 
-    const front = makeWall(w, 'front');
+    const front = makeWall(w, 'front', h);
     front.position.set(0, 0, halfL);
     exteriorGroup.add(front);
-    const back = makeWall(w, 'back');
+    const back = makeWall(w, 'back', h);
     back.position.set(0, 0, -halfL);
     back.rotation.y = Math.PI;
     exteriorGroup.add(back);
-    const left = makeWall(l, 'left');
+    const sideRise = config.roofStyle === 'single' ? w * pitch : 0;
+    const left = makeWall(l, 'left', h);
     left.position.set(-halfW, 0, 0);
     left.rotation.y = -Math.PI / 2;
     exteriorGroup.add(left);
-    const right = makeWall(l, 'right');
+    const right = makeWall(l, 'right', h + sideRise);
     right.position.set(halfW, 0, 0);
     right.rotation.y = Math.PI / 2;
     exteriorGroup.add(right);
@@ -988,61 +1016,70 @@ function createSoffits(soffitMat, trimMat, profile) {
 function createFraming(steelMat, profile) {
     const { halfW, halfL, pitch, ridgeY, ridgeHalf } = profile;
     const h = config.height;
-    const bays = Math.max(1, Math.ceil(config.length / 20));
-    const bay = config.length / bays;
+    const clear = FRAME_ROOF_DROP + FRAME_MEMBER_CLEARANCE;
+    const frameHalfW = Math.max(1, halfW - FRAME_WALL_INSET - 0.7);
+    const frameHalfL = Math.max(1, halfL - FRAME_WALL_INSET - 0.7);
+    const frameRidgeHalf = Math.max(0, ridgeHalf - FRAME_WALL_INSET - 0.7);
+    const exteriorY = x => config.roofStyle === 'single'
+        ? h + (x + halfW) * pitch
+        : h + (halfW - Math.abs(x)) * pitch;
+    const frameY = x => exteriorY(x) - clear;
+    const eaveY = frameY(frameHalfW);
+    const columnHeight = Math.max(2, eaveY);
+    const frameRidgeY = ridgeY - clear;
+    const bays = Math.max(1, Math.ceil((frameHalfL * 2) / 20));
+    const bay = (frameHalfL * 2) / bays;
 
     for (let i = 0; i <= bays; i++) {
-        const z = -halfL + i * bay;
-        addIBeamColumn(-halfW + 0.3, z, h, steelMat, interiorGroup);
-        addIBeamColumn(halfW - 0.3, z, h, steelMat, interiorGroup);
-        addZGirt(-halfW + 0.12, h - 3.5, -halfL, halfL, steelMat, interiorGroup);
-        addZGirt(halfW - 0.12, h - 3.5, -halfL, halfL, steelMat, interiorGroup);
-        addBeamBetween([-halfW + 0.3, h - 2.6, z], [-halfW + 3.6, h, z], 0.26, steelMat, interiorGroup);
-        addBeamBetween([halfW - 0.3, h - 2.6, z], [halfW - 3.6, h, z], 0.26, steelMat, interiorGroup);
+        const z = -frameHalfL + i * bay;
+        addIBeamColumn(-frameHalfW, z, columnHeight, steelMat, interiorGroup);
+        addIBeamColumn(frameHalfW, z, columnHeight, steelMat, interiorGroup);
+
+        const kneeX = Math.max(1, frameHalfW - 3.6);
+        addBeamBetween([-frameHalfW, columnHeight - 2.6, z], [-kneeX, frameY(-kneeX), z], 0.26, steelMat, interiorGroup);
+        addBeamBetween([frameHalfW, columnHeight - 2.6, z], [kneeX, frameY(kneeX), z], 0.26, steelMat, interiorGroup);
 
         if (config.roofStyle === 'gable') {
-            addTaperedBeam([-halfW, h, z], [0, ridgeY, z], 0.55, 0.34, steelMat, interiorGroup);
-            addTaperedBeam([halfW, h, z], [0, ridgeY, z], 0.55, 0.34, steelMat, interiorGroup);
+            addTaperedBeam([-frameHalfW, eaveY, z], [0, frameRidgeY, z], 0.55, 0.34, steelMat, interiorGroup);
+            addTaperedBeam([frameHalfW, eaveY, z], [0, frameRidgeY, z], 0.55, 0.34, steelMat, interiorGroup);
         } else if (config.roofStyle === 'single') {
-            addTaperedBeam([-halfW, h, z], [halfW, h + config.width * pitch, z], 0.55, 0.34, steelMat, interiorGroup);
+            addTaperedBeam([-frameHalfW, frameY(-frameHalfW), z], [frameHalfW, frameY(frameHalfW), z], 0.55, 0.34, steelMat, interiorGroup);
         } else {
-            const rz = clamp(z, -ridgeHalf, ridgeHalf);
-            addTaperedBeam([-halfW, h, z], [0, ridgeY, rz], 0.55, 0.32, steelMat, interiorGroup);
-            addTaperedBeam([halfW, h, z], [0, ridgeY, rz], 0.55, 0.32, steelMat, interiorGroup);
+            const rz = clamp(z, -frameRidgeHalf, frameRidgeHalf);
+            addTaperedBeam([-frameHalfW, eaveY, z], [0, frameRidgeY, rz], 0.55, 0.32, steelMat, interiorGroup);
+            addTaperedBeam([frameHalfW, eaveY, z], [0, frameRidgeY, rz], 0.55, 0.32, steelMat, interiorGroup);
         }
     }
 
-    addBeamBetween([-halfW + 0.3, h - 0.28, -halfL], [-halfW + 0.3, h - 0.28, halfL], 0.4, steelMat, interiorGroup);
-    addBeamBetween([halfW - 0.3, h - 0.28, -halfL], [halfW - 0.3, h - 0.28, halfL], 0.4, steelMat, interiorGroup);
+    addBeamBetween([-frameHalfW, columnHeight - 0.28, -frameHalfL], [-frameHalfW, columnHeight - 0.28, frameHalfL], 0.4, steelMat, interiorGroup);
+    addBeamBetween([frameHalfW, columnHeight - 0.28, -frameHalfL], [frameHalfW, columnHeight - 0.28, frameHalfL], 0.4, steelMat, interiorGroup);
     if (config.roofStyle === 'gable') {
-        addBeamBetween([0, ridgeY - 0.22, -halfL], [0, ridgeY - 0.22, halfL], 0.5, steelMat, interiorGroup);
-    } else if (config.roofStyle === 'hip' && ridgeHalf > 0.5) {
-        addBeamBetween([0, ridgeY - 0.22, -ridgeHalf], [0, ridgeY - 0.22, ridgeHalf], 0.5, steelMat, interiorGroup);
+        addBeamBetween([0, frameRidgeY - 0.22, -frameHalfL], [0, frameRidgeY - 0.22, frameHalfL], 0.5, steelMat, interiorGroup);
+    } else if (config.roofStyle === 'single') {
+        addBeamBetween([frameHalfW, frameY(frameHalfW) - 0.22, -frameHalfL], [frameHalfW, frameY(frameHalfW) - 0.22, frameHalfL], 0.5, steelMat, interiorGroup);
+    } else if (frameRidgeHalf > 0.5) {
+        addBeamBetween([0, frameRidgeY - 0.22, -frameRidgeHalf], [0, frameRidgeY - 0.22, frameRidgeHalf], 0.5, steelMat, interiorGroup);
     }
 
-    if (config.roofStyle === 'single') {
-        [0.12, 0.38, 0.62, 0.88].forEach(t => {
-            const x = -halfW + t * config.width;
-            const y = h + (x + halfW) * pitch + 0.22;
-            addCPurlin(x, y, -halfL, halfL, steelMat, interiorGroup);
-        });
-    } else if (config.roofStyle === 'gable') {
-        [0.18, 0.42, 0.68, 0.9].forEach(t => {
-            const x = -halfW + t * config.width;
-            const y = h + (halfW - Math.abs(x)) * pitch + 0.22;
-            addCPurlin(x, y, -halfL, halfL, steelMat, interiorGroup);
+    if (config.roofStyle === 'hip') {
+        [-0.6, -0.25, 0.25, 0.6].forEach(t => {
+            const x = t * frameHalfW;
+            const reach = Math.min(frameHalfL, Math.max(1, frameRidgeHalf + frameHalfW - Math.abs(x) - 0.3));
+            addCPurlin(x, frameY(x) - 0.24, -reach, reach, steelMat, interiorGroup);
         });
     } else {
-        [-0.6, -0.25, 0.25, 0.6].forEach(t => {
-            const x = t * halfW;
-            const reach = Math.max(1, ridgeHalf + halfW - Math.abs(x));
-            const y = h + (halfW - Math.abs(x)) * pitch + 0.22;
-            addCPurlin(x, y, -reach, reach, steelMat, interiorGroup);
+        const fractions = config.roofStyle === 'single' ? [0.12, 0.38, 0.62, 0.88] : [0.18, 0.42, 0.68, 0.9];
+        fractions.forEach(t => {
+            const x = -frameHalfW + t * (frameHalfW * 2);
+            addCPurlin(x, frameY(x) - 0.24, -frameHalfL, frameHalfL, steelMat, interiorGroup);
         });
     }
-    [h * 0.28, h * 0.62].forEach(y => {
-        addZGirt(-halfW - 0.06, y, -halfL, halfL, steelMat, interiorGroup);
-        addZGirt(halfW + 0.06, y, -halfL, halfL, steelMat, interiorGroup);
+
+    [-1, 1].forEach(side => {
+        addZGirt(side * frameHalfW, Math.min(h - 3.5, columnHeight - 1), -frameHalfL, frameHalfL, steelMat, interiorGroup);
+        [h * 0.28, h * 0.62].forEach(y => {
+            addZGirt(side * frameHalfW, y, -frameHalfL, frameHalfL, steelMat, interiorGroup);
+        });
     });
 }
 
