@@ -93,6 +93,17 @@ function makeCanvas(width, height) {
     return canvas;
 }
 
+function qualityTexture(texture) {
+    texture.anisotropy = renderer && renderer.capabilities
+        ? renderer.capabilities.getMaxAnisotropy()
+        : 1;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+    return texture;
+}
+
 function makeSkyTexture() {
     const canvas = makeCanvas(16, 512);
     const ctx = canvas.getContext('2d');
@@ -105,7 +116,7 @@ function makeSkyTexture() {
     ctx.fillRect(0, 0, 16, 512);
     const texture = new THREE.CanvasTexture(canvas);
     if (THREE.sRGBEncoding) texture.encoding = THREE.sRGBEncoding;
-    return texture;
+    return qualityTexture(texture);
 }
 
 function makeRibTexture() {
@@ -125,7 +136,7 @@ function makeRibTexture() {
     const texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
-    return texture;
+    return qualityTexture(texture);
 }
 
 function makeConcreteTexture() {
@@ -133,46 +144,58 @@ function makeConcreteTexture() {
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#bcbfc2';
     ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 5200; i++) {
-        const v = 150 + Math.floor(Math.random() * 90);
-        ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.18)';
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2);
-    }
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 26; i++) {
+        const x = Math.random() * 256;
         const y = Math.random() * 256;
-        ctx.fillStyle = 'rgba(255,255,255,0.045)';
-        ctx.fillRect(0, y, 256, 1 + Math.random() * 2);
+        const r = 22 + Math.random() * 42;
+        const blotch = ctx.createRadialGradient(x, y, 0, x, y, r);
+        blotch.addColorStop(0, i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(88,94,100,0.028)');
+        blotch.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = blotch;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
     }
-    ctx.fillStyle = 'rgba(72,78,84,0.55)';
-    ctx.fillRect(0, 0, 3, 256);
-    ctx.fillRect(0, 0, 256, 3);
-    ctx.fillStyle = 'rgba(236,239,241,0.35)';
-    ctx.fillRect(3, 3, 2, 253);
-    ctx.fillRect(3, 3, 253, 2);
+    for (let i = 0; i < 1100; i++) {
+        const v = 184 + Math.floor(Math.random() * 34);
+        ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.075)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 1, 1);
+    }
+    ctx.fillStyle = 'rgba(72,78,84,0.26)';
+    ctx.fillRect(0, 0, 2, 256);
+    ctx.fillRect(0, 0, 256, 2);
+    ctx.fillStyle = 'rgba(236,239,241,0.16)';
+    ctx.fillRect(2, 2, 2, 254);
+    ctx.fillRect(2, 2, 254, 2);
     const texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     if (THREE.sRGBEncoding) texture.encoding = THREE.sRGBEncoding;
-    return texture;
+    return qualityTexture(texture);
 }
 
 function makeGravelTexture() {
     const canvas = makeCanvas(256, 256);
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#9b978e';
+    const base = ctx.createLinearGradient(0, 0, 256, 256);
+    base.addColorStop(0, '#a8a49b');
+    base.addColorStop(1, '#928e86');
+    ctx.fillStyle = base;
     ctx.fillRect(0, 0, 256, 256);
-    const tones = ['#c3bdb0', '#aaa598', '#827e76', '#6c6a64', '#d2ccc0', '#918d84'];
-    for (let i = 0; i < 1900; i++) {
+    const tones = ['#aaa69d', '#9c988f', '#87847d', '#b5b0a6', '#a29e95'];
+    ctx.globalAlpha = 0.34;
+    for (let i = 0; i < 780; i++) {
         ctx.fillStyle = tones[Math.floor(Math.random() * tones.length)];
         ctx.beginPath();
-        ctx.ellipse(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 3.2, 0.8 + Math.random() * 2, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.ellipse(Math.random() * 256, Math.random() * 256, 1.2 + Math.random() * 2.4, 0.8 + Math.random() * 1.6, Math.random() * Math.PI, 0, Math.PI * 2);
         ctx.fill();
     }
+    ctx.globalAlpha = 1;
     const texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     if (THREE.sRGBEncoding) texture.encoding = THREE.sRGBEncoding;
-    return texture;
+    return qualityTexture(texture);
 }
 
 function makeLabelTexture(text) {
@@ -190,7 +213,7 @@ function makeLabelTexture(text) {
     ctx.fillText(text, 192, 44);
     const texture = new THREE.CanvasTexture(canvas);
     if (THREE.sRGBEncoding) texture.encoding = THREE.sRGBEncoding;
-    return texture;
+    return qualityTexture(texture);
 }
 
 function ownTexture(material, texture) {
@@ -202,6 +225,11 @@ function ownTexture(material, texture) {
 function repeatedTexture(source, x, y) {
     const texture = source.clone();
     texture.repeat.set(x, y);
+    texture.anisotropy = renderer && renderer.capabilities
+        ? renderer.capabilities.getMaxAnisotropy()
+        : source.anisotropy;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
     texture.needsUpdate = true;
     return texture;
 }
@@ -223,7 +251,7 @@ function initEnvironment() {
 
     scene.fog = new THREE.Fog(0xdbe7f3, 180, 560);
 
-    const groundTex = repeatedTexture(textures.gravel, 90, 90);
+    const groundTex = repeatedTexture(textures.gravel, 56, 56);
     const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, color: '#a9a49b', roughness: 1, metalness: 0 });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), groundMat);
     ground.rotation.x = -Math.PI / 2;
@@ -791,6 +819,11 @@ function makePanelMaterials() {
         transparent: xray, opacity: xray ? 0.45 : 1, depthWrite: !xray,
         side: THREE.DoubleSide
     });
+    const revealMat = new THREE.MeshStandardMaterial({
+        color: '#20262d', metalness: 0.32, roughness: 0.68,
+        transparent: xray, opacity: xray ? 0.35 : 1, depthWrite: !xray,
+        side: THREE.DoubleSide
+    });
     const soffitMat = new THREE.MeshStandardMaterial({
         color: '#a8adb2', metalness: 0.3, roughness: 0.68,
         bumpMap: repeatedTexture(textures.rib, 1, 1), bumpScale: 0.035,
@@ -811,7 +844,7 @@ function makePanelMaterials() {
     const gravelMat = new THREE.MeshStandardMaterial({ map: gravelTex, color: '#ffffff', roughness: 1, metalness: 0 });
     ownTexture(gravelMat, gravelTex);
 
-    return { wallMat, roofMat, wainMat, trimMat, trimEdgeMat, soffitMat, steelMat, slabMat, gravelMat };
+    return { wallMat, roofMat, wainMat, trimMat, trimEdgeMat, revealMat, soffitMat, steelMat, slabMat, gravelMat };
 }
 
 function roofProfile() {
@@ -844,11 +877,11 @@ function updateBuilding() {
     addBox([w, 0.5, l], [0, -0.25, 0], mats.slabMat, exteriorGroup);
     createApron(w, l, mats.gravelMat);
     createWalls(w, l, h, mats.wallMat, mats.wainMat, mats.trimMat);
-    createRoof(mats.roofMat, mats.trimMat, mats.trimEdgeMat, profile);
+    createRoof(mats.roofMat, mats.trimMat, mats.trimEdgeMat, mats.revealMat, profile);
     createSoffits(mats.soffitMat, mats.trimMat, profile);
-    createTrim(w, l, h, mats.trimMat, mats.trimEdgeMat, profile);
+    createTrim(w, l, h, mats.trimMat, mats.trimEdgeMat, mats.revealMat, profile);
     createFraming(mats.steelMat, profile);
-    createOpenings(w, l, h, mats.trimMat);
+    createOpenings(w, l, h, mats.trimMat, mats.trimEdgeMat, mats.revealMat);
     createPorches(w, l, mats.roofMat, mats.trimMat, mats.steelMat, mats.slabMat, mats.soffitMat);
     if (config.mezzanine) createMezzanine(w, l, config.mezzDepth, config.mezzHeight, mats.steelMat);
     if (config.dimensions) createDimensions(w, l, h, profile);
@@ -974,9 +1007,17 @@ function createWalls(w, l, h, wallMat, wainMat, trimMat) {
     exteriorGroup.add(right);
 }
 
-function createRoof(roofMat, trimMat, edgeMat, profile) {
+function createRoof(roofMat, trimMat, edgeMat, revealMat, profile) {
     const { pitch, span, len, tipY, peakY, ridgeY, ridgeHalf } = profile;
     const style = config.roofStyle;
+
+    const addEaveGutter = (x, y) => {
+        const dir = Math.sign(x) || 1;
+        addBox([0.42, 0.62, len * 2 + 1], [x + dir * 0.16, y - 0.18, 0], trimMat, exteriorGroup);
+        addBox([0.62, 0.16, len * 2 + 1], [x + dir * 0.10, y + 0.14, 0], trimMat, exteriorGroup);
+        addBox([0.12, 0.12, len * 2 + 1], [x + dir * 0.43, y + 0.05, 0], edgeMat, exteriorGroup);
+        addBox([0.10, 0.30, len * 2 + 1], [x + dir * 0.28, y - 0.46, 0], revealMat, exteriorGroup);
+    };
 
     if (style === 'gable') {
         addQuad([[-span, tipY, -len], [-span, tipY, len], [0, peakY, len], [0, peakY, -len]], roofMat, exteriorGroup);
@@ -990,16 +1031,19 @@ function createRoof(roofMat, trimMat, edgeMat, profile) {
             addBox([capW * 0.4, 0.06, len * 2], [centerX, peakY + 0.24, 0], edgeMat, exteriorGroup, [0, 0, rot]);
         });
         [len, -len].forEach(z => {
+            const dir = Math.sign(z) || 1;
+            const fasciaZ = z + dir * 0.20;
+            const returnZ = z - dir * 0.16;
             addBeamBetween([-span, tipY, z], [0, peakY + 0.12, z], 0.42, trimMat, exteriorGroup);
             addBeamBetween([0, peakY + 0.12, z], [span, tipY, z], 0.42, trimMat, exteriorGroup);
-            const zOut = z + Math.sign(z) * 0.16;
-            addBeamBetween([-span, tipY, zOut], [0, peakY + 0.18, zOut], 0.12, edgeMat, exteriorGroup);
-            addBeamBetween([0, peakY + 0.18, zOut], [span, tipY, zOut], 0.12, edgeMat, exteriorGroup);
+            addBeamBetween([-span, tipY - 0.16, fasciaZ], [0, peakY - 0.02, fasciaZ], 0.26, trimMat, exteriorGroup);
+            addBeamBetween([0, peakY - 0.02, fasciaZ], [span, tipY - 0.16, fasciaZ], 0.26, trimMat, exteriorGroup);
+            addBeamBetween([-span, tipY - 0.42, returnZ], [0, peakY - 0.30, returnZ], 0.14, revealMat, exteriorGroup);
+            addBeamBetween([0, peakY - 0.30, returnZ], [span, tipY - 0.42, returnZ], 0.14, revealMat, exteriorGroup);
+            addBeamBetween([-span, tipY + 0.18, fasciaZ + dir * 0.12], [0, peakY + 0.20, fasciaZ + dir * 0.12], 0.10, edgeMat, exteriorGroup);
+            addBeamBetween([0, peakY + 0.20, fasciaZ + dir * 0.12], [span, tipY + 0.18, fasciaZ + dir * 0.12], 0.10, edgeMat, exteriorGroup);
         });
-        [span, -span].forEach(x => {
-            addBox([0.3, 0.5, len * 2], [x, tipY + 0.06, 0], trimMat, exteriorGroup);
-            addBox([0.1, 0.1, len * 2], [x + Math.sign(x) * 0.2, tipY + 0.28, 0], edgeMat, exteriorGroup);
-        });
+        [span, -span].forEach(x => addEaveGutter(x, tipY));
         return;
     }
 
@@ -1014,28 +1058,31 @@ function createRoof(roofMat, trimMat, edgeMat, profile) {
             addBox([0.3, 0.06, ridgeHalf * 2], [0, hipY + 0.25, 0], edgeMat, exteriorGroup);
         }
         [[-len, -ridgeHalf], [len, ridgeHalf]].forEach(([z, rz]) => {
+            const dir = Math.sign(z) || 1;
+            const fasciaZ = z + dir * 0.16;
             addBeamBetween([-span, tipY, z], [-ridgeHalf, hipY, rz], 0.36, trimMat, exteriorGroup);
             addBeamBetween([span, tipY, z], [ridgeHalf, hipY, rz], 0.36, trimMat, exteriorGroup);
-            const zOut = z + Math.sign(z) * 0.14;
-            addBeamBetween([-span, tipY, zOut], [-ridgeHalf, hipY, zOut], 0.1, edgeMat, exteriorGroup);
-            addBeamBetween([span, tipY, zOut], [ridgeHalf, hipY, zOut], 0.1, edgeMat, exteriorGroup);
+            addBeamBetween([-span, tipY - 0.14, fasciaZ], [-ridgeHalf, hipY - 0.08, fasciaZ], 0.20, trimMat, exteriorGroup);
+            addBeamBetween([span, tipY - 0.14, fasciaZ], [ridgeHalf, hipY - 0.08, fasciaZ], 0.20, trimMat, exteriorGroup);
+            addBeamBetween([-span, tipY + 0.16, fasciaZ], [-ridgeHalf, hipY + 0.18, fasciaZ], 0.10, edgeMat, exteriorGroup);
+            addBeamBetween([span, tipY + 0.16, fasciaZ], [ridgeHalf, hipY + 0.18, fasciaZ], 0.10, edgeMat, exteriorGroup);
         });
-        [span, -span].forEach(x => {
-            addBox([0.3, 0.5, len * 2], [x, tipY + 0.06, 0], trimMat, exteriorGroup);
-            addBox([0.1, 0.1, len * 2], [x + Math.sign(x) * 0.2, tipY + 0.28, 0], edgeMat, exteriorGroup);
-        });
+        [span, -span].forEach(x => addEaveGutter(x, tipY));
         return;
     }
 
     addQuad([[-span, tipY, -len], [-span, tipY, len], [span, ridgeY, len], [span, ridgeY, -len]], roofMat, exteriorGroup);
     addBox([0.6, 0.36, len * 2], [span, ridgeY + 0.12, 0], trimMat, exteriorGroup);
     addBox([0.22, 0.08, len * 2], [span + 0.2, ridgeY + 0.32, 0], edgeMat, exteriorGroup);
-    addBox([0.3, 0.5, len * 2], [-span, tipY + 0.06, 0], trimMat, exteriorGroup);
-    addBox([0.1, 0.1, len * 2], [-span - 0.2, tipY + 0.28, 0], edgeMat, exteriorGroup);
+    addEaveGutter(-span, tipY);
+    addEaveGutter(span, ridgeY);
     [len, -len].forEach(z => {
-        addBeamBetween([-span, tipY, z], [span, ridgeY + 0.1, z], 0.36, trimMat, exteriorGroup);
-        const zOut = z + Math.sign(z) * 0.14;
-        addBeamBetween([-span, tipY, zOut], [span, ridgeY + 0.16, zOut], 0.1, edgeMat, exteriorGroup);
+        const dir = Math.sign(z) || 1;
+        const fasciaZ = z + dir * 0.16;
+        addBeamBetween([-span, tipY, z], [span, ridgeY + 0.10, z], 0.36, trimMat, exteriorGroup);
+        addBeamBetween([-span, tipY - 0.14, fasciaZ], [span, ridgeY - 0.04, fasciaZ], 0.20, trimMat, exteriorGroup);
+        addBeamBetween([-span, tipY - 0.34, fasciaZ - dir * 0.12], [span, ridgeY - 0.24, fasciaZ - dir * 0.12], 0.12, revealMat, exteriorGroup);
+        addBeamBetween([-span, tipY + 0.16, fasciaZ], [span, ridgeY + 0.22, fasciaZ], 0.10, edgeMat, exteriorGroup);
     });
 }
 
@@ -1063,36 +1110,42 @@ function createSoffits(soffitMat, trimMat, profile) {
     }
 }
 
-function createTrim(w, l, h, trimMat, edgeMat, profile) {
+function createTrim(w, l, h, trimMat, edgeMat, revealMat, profile) {
     const { halfW, halfL, pitch } = profile;
-    const out = 0.16;
+    const out = 0.12;
     const sideRise = config.roofStyle === 'single' ? w * pitch : 0;
-    const leftEaveY = h;
     const rightEaveY = h + sideRise;
+    const cornerLeg = 0.46;
 
     [-1, 1].forEach(sx => {
         [-1, 1].forEach(sz => {
             const x = sx * (halfW + out);
             const z = sz * (halfL + out);
-            const cornerHeight = h;
-            addBox([0.38, cornerHeight, 0.38], [x, cornerHeight / 2, z], trimMat, exteriorGroup);
-            addBox([0.1, Math.max(1, cornerHeight - 0.4), 0.1], [x + sx * 0.24, cornerHeight / 2, z + sz * 0.24], edgeMat, exteriorGroup);
+            addBox([cornerLeg, h, 0.18], [x, h / 2, z + sz * 0.10], trimMat, exteriorGroup);
+            addBox([0.18, h, cornerLeg], [x + sx * 0.10, h / 2, z], trimMat, exteriorGroup);
+            addBox([0.08, h - 0.4, 0.08], [x - sx * 0.18, h / 2, z + sz * 0.20], revealMat, exteriorGroup);
+            addBox([0.07, h - 0.6, 0.07], [x + sx * 0.20, h / 2, z + sz * 0.20], edgeMat, exteriorGroup);
         });
     });
 
-    addBox([w + 0.7, 0.48, 0.32], [0, 0.24, halfL + out], trimMat, exteriorGroup);
-    addBox([w + 0.7, 0.48, 0.32], [0, 0.24, -halfL - out], trimMat, exteriorGroup);
-    addBox([0.32, 0.48, l + 0.7], [halfW + out, 0.24, 0], trimMat, exteriorGroup);
-    addBox([0.32, 0.48, l + 0.7], [-halfW - out, 0.24, 0], trimMat, exteriorGroup);
-    addBox([w + 0.4, 0.08, 0.1], [0, 0.5, halfL + out + 0.2], edgeMat, exteriorGroup);
-    addBox([0.1, 0.08, l + 0.4], [halfW + out + 0.2, 0.5, 0], edgeMat, exteriorGroup);
+    [-1, 1].forEach(sz => {
+        addBox([w + 0.95, 0.16, 0.42], [0, 0.08, sz * (halfL + out + 0.14)], trimMat, exteriorGroup);
+        addBox([w + 0.95, 0.62, 0.16], [0, 0.31, sz * (halfL + out + 0.32)], trimMat, exteriorGroup);
+        addBox([w + 0.95, 0.07, 0.07], [0, 0.60, sz * (halfL + out + 0.42)], edgeMat, exteriorGroup);
+        addBox([w + 0.95, 0.10, 0.08], [0, 0.14, sz * (halfL + out + 0.44)], revealMat, exteriorGroup);
+    });
+    [-1, 1].forEach(sx => {
+        addBox([0.42, 0.16, l + 0.95], [sx * (halfW + out + 0.14), 0.08, 0], trimMat, exteriorGroup);
+        addBox([0.16, 0.62, l + 0.95], [sx * (halfW + out + 0.32), 0.31, 0], trimMat, exteriorGroup);
+        addBox([0.07, 0.07, l + 0.95], [sx * (halfW + out + 0.42), 0.60, 0], edgeMat, exteriorGroup);
+        addBox([0.08, 0.10, l + 0.95], [sx * (halfW + out + 0.44), 0.14, 0], revealMat, exteriorGroup);
+    });
 
-    addBox([0.34, 0.34, l + 0.5], [-halfW - out, leftEaveY - 0.06, 0], trimMat, exteriorGroup);
-    addBox([0.34, 0.34, l + 0.5], [halfW + out, rightEaveY - 0.06, 0], trimMat, exteriorGroup);
-    if (config.roofStyle !== 'single') {
-        addBox([w + 0.5, 0.34, 0.34], [0, h - 0.06, halfL + out], trimMat, exteriorGroup);
-        addBox([w + 0.5, 0.34, 0.34], [0, h - 0.06, -halfL - out], trimMat, exteriorGroup);
-    }
+    [-1, 1].forEach(sx => {
+        const eaveY = sx > 0 ? rightEaveY : h;
+        addBox([0.20, 0.44, l + 0.7], [sx * (halfW + out), eaveY - 0.16, 0], trimMat, exteriorGroup);
+        addBox([0.08, 0.08, l + 0.7], [sx * (halfW + out + 0.14), eaveY - 0.02, 0], edgeMat, exteriorGroup);
+    });
 }
 
 function createFraming(steelMat, profile) {
@@ -1165,7 +1218,7 @@ function createFraming(steelMat, profile) {
     });
 }
 
-function createOpenings(w, l, h, trimMat) {
+function createOpenings(w, l, h, trimMat, edgeMat, revealMat) {
     const halfW = w / 2, halfL = l / 2;
 
     openings.forEach(op => {
@@ -1191,22 +1244,29 @@ function createOpenings(w, l, h, trimMat) {
         group.add(backing);
 
         const bar = (bw, bh, px, py, pz) => addBox([bw, bh, 0.16], [px, py, pz || 0.1], trimMat, group);
+        const addJChannel = (fw, fh) => {
+            const z = 0.2;
+            addBox([fw + 0.95, 0.24, 0.40], [0, fh / 2 + 0.34, z], trimMat, group);
+            addBox([fw + 0.70, 0.09, 0.12], [0, fh / 2 + 0.50, z + 0.22], edgeMat, group);
+            addBox([fw + 0.55, 0.28, 0.32], [0, fh / 2 + 0.12, z], trimMat, group);
+            addBox([fw + 0.55, 0.28, 0.32], [0, -fh / 2 - 0.12, z], trimMat, group);
+            addBox([0.30, fh + 0.52, 0.32], [-fw / 2 - 0.16, 0, z], trimMat, group);
+            addBox([0.30, fh + 0.52, 0.32], [fw / 2 + 0.16, 0, z], trimMat, group);
+            addBox([0.08, fh + 0.40, 0.08], [-fw / 2 + 0.02, 0, z + 0.20], revealMat, group);
+            addBox([0.08, fh + 0.40, 0.08], [fw / 2 - 0.02, 0, z + 0.20], revealMat, group);
+            addBox([fw + 0.55, 0.09, 0.10], [0, -fh / 2 - 0.02, z + 0.20], revealMat, group);
+        };
 
         if (isRollup) {
             const doorMat = new THREE.MeshStandardMaterial({ color: '#4a5158', metalness: 0.55, roughness: 0.42 });
             for (let y = -height / 2 + 0.5; y < height / 2 - 0.25; y += 0.78) {
                 addBox([width - 0.3, 0.58, 0.16], [0, y, 0.16], doorMat, group);
             }
-            addBox([width + 0.12, 0.36, 0.3], [0, -height / 2 + 0.16, 0.22], trimMat, group);
-            addBox([0.24, height + 0.5, 0.38], [-width / 2 - 0.12, 0, 0.2], trimMat, group);
-            addBox([0.24, height + 0.5, 0.38], [width / 2 + 0.12, 0, 0.2], trimMat, group);
-            addBox([width + 1, 0.7, 0.55], [0, height / 2 + 0.25, 0.24], trimMat, group);
         } else if (isWindow) {
             bar(0.16, height, 0, 0, 0.14);
             bar(width, 0.16, 0, 0, 0.14);
             bar(width, 0.12, 0, height / 3, 0.14);
             bar(width, 0.12, 0, -height / 3, 0.14);
-            addBox([width + 0.6, 0.14, 0.42], [0, -height / 2 - 0.12, 0.2], trimMat, group);
         } else {
             const doubleDoor = op.type === 'double';
             const leafW = doubleDoor ? (width - 0.3) / 2 : width;
@@ -1222,10 +1282,7 @@ function createOpenings(w, l, h, trimMat) {
             if (doubleDoor) bar(0.2, height, 0, 0, 0.18);
         }
 
-        bar(width + 0.5, 0.3, 0, height / 2, 0.14);
-        bar(width + 0.5, 0.3, 0, -height / 2, 0.14);
-        bar(0.3, height + 0.5, -width / 2, 0, 0.14);
-        bar(0.3, height + 0.5, width / 2, 0, 0.14);
+        addJChannel(width, height);
 
         if (op.wall === 'front') group.position.set(offset, height / 2 + 0.2, halfL + 0.1);
         if (op.wall === 'back') {
@@ -1356,7 +1413,7 @@ function createDimensions(w, l, h, profile) {
     addDimension([pitchX, pitchY, len + 2],
         [0, ridgeY, len + 2], config.roofPitch + ':12 PITCH', dimMat);
     if (config.overhang > 0) {
-        addDimension([halfW, 0.7, halfL], [span, 0.7, halfL], config.overhang + ' FT OVERHANG', dimMat);
+        addDimension([sideX, 0.7, halfL], [sideX, 0.7, len], config.overhang + ' FT OVERHANG', dimMat);
     }
 }
 
