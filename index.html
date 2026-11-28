@@ -63,7 +63,6 @@
     "Gonzales, TX", "Texas Hill Country", "Greater San Antonio"
   ],
   "priceRange": "$$",
-<li><a href="designer.html">3D Building Designer</a></li>
   "serviceType": [
     "Mobile Welding", "Structural Steel Fabrication", "Metal Buildings",
     "Barndominiums", "Carports", "Custom Gates and Fencing",
@@ -230,25 +229,6 @@
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
-<section class="section section-gallery">
-  <div class="container">
-    <h2 class="section-title">Projects</h2>
-    <div class="gallery-grid">
-      <div class="gallery-item">
-        <img src="assets/structural-steel.jpg" alt="LR Mobile Welding & Contracting — Structural steel building frames erected on a Hill Country site" loading="lazy" width="1540" height="1200" />
-        <div class="media-tag media-tag-light">
-          <span class="media-tag-dot"></span> Structural steel buildings
-        </div>
-      </div>
-      <div class="gallery-item">
-        <img src="assets/welding-action.jpg" alt="LR Mobile Welding on-site, MIG welding metal panel with sparks, in the Texas Hill Country" loading="lazy" width="1540" height="1200" />
-        <div class="media-tag media-tag-light">
-          <span class="media-tag-dot"></span> On-site mobile rig
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
           "name": "Steel Building Erection",
           "description": "Structural steel erection for metal buildings, commercial structures, and custom steel frames in Central Texas and the Texas Hill Country."
         }
@@ -357,6 +337,17 @@
     <a class="mobile-menu-phone" href="tel:+15129656429">(512) 965-6429</a>
   </div>
 </header>
+
+<div class="sticky-action-bar" aria-label="Quick actions">
+  <a class="sticky-action sticky-action-call" href="tel:+15129656429" aria-label="Call (512) 965-6429">
+    <svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15"><path fill="currentColor" d="M3.6 1.5a1.5 1.5 0 0 0-1.5 1.7c.4 3.3 1.6 6 3.6 8s4.7 3.2 8 3.6a1.5 1.5 0 0 0 1.7-1.5v-1.7a1.5 1.5 0 0 0-1.2-1.5l-2-.4a1.5 1.5 0 0 0-1.5.6l-.6.8a9 9 0 0 1-3.5-3.5l.8-.6a1.5 1.5 0 0 0 .6-1.5l-.4-2A1.5 1.5 0 0 0 5.6 1.5z"/></svg>
+    <span>Call (512) 965-6429</span>
+  </a>
+  <a class="sticky-action sticky-action-designer" href="designer.html">
+    <span>3D Designer</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true" width="14" height="14"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
+  </a>
+</div>
 
 <main id="main">
 
@@ -531,8 +522,61 @@
           <div><dt>Metal Building Erection</dt><dd>Anchor bolts to ridge cap, on schedule, with our own crew and equipment for steel building erection in Central Texas.</dd></div>
           <div><dt>Finish Work</dt><dd>Doors, framed openings, handrails, stairs, custom gates, and the small steel details that finish the job.</dd></div>
         </dl>
-        <a class="btn btn-ember" href="#contact">Get Pricing on Your Building</a>
+        <div class="build-cta">
+          <a class="btn btn-ember" href="#contact">Get Pricing on Your Building</a>
+          <a class="btn btn-outline-dark" href="designer.html">Design it in 3D</a>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <!-- WELD-UP BUILDING SCROLL ANIMATION -->
+  <section class="section section-weldup" id="weldup" aria-labelledby="weldup-title">
+    <div class="container">
+      <header class="section-head section-head-center">
+        <p class="eyebrow eyebrow-center"><span class="eyebrow-bar"></span> Built Here, In Order</p>
+        <h2 class="section-title" id="weldup-title">Watch a weld-up building rise from slab to ridge cap.</h2>
+        <p class="section-lede">Scroll to raise the red-iron frame the way we build it: anchor bolts and slab, columns, rafters and purlins, 26-gauge Royal metal panels, then boxed soffits and trim. No kit, no guesswork — just steel welded square and plumb in the Texas Hill Country.</p>
+      </header>
+
+      <div class="weldup-wrap" id="weldup-wrap">
+        <div class="weldup-viewport">
+          <div class="weldup-model" id="weldup-model">
+            <div class="weldup-slab"></div>
+            <div class="weldup-col" style="--x:20px;--y:20px;--step:.08"></div>
+            <div class="weldup-col" style="--x:160px;--y:20px;--step:.12"></div>
+            <div class="weldup-col" style="--x:300px;--y:20px;--step:.16"></div>
+            <div class="weldup-col" style="--x:20px;--y:220px;--step:.10"></div>
+            <div class="weldup-col" style="--x:160px;--y:220px;--step:.14"></div>
+            <div class="weldup-col" style="--x:300px;--y:220px;--step:.18"></div>
+            <div class="weldup-beam-x" style="--y:20px;--step:.24"></div>
+            <div class="weldup-beam-x" style="--y:220px;--step:.27"></div>
+            <div class="weldup-beam-y" style="--x:20px;--step:.29"></div>
+            <div class="weldup-beam-y" style="--x:300px;--step:.31"></div>
+            <div class="weldup-purlin" style="--y:60px;--step:.36"></div>
+            <div class="weldup-purlin" style="--y:100px;--step:.39"></div>
+            <div class="weldup-purlin" style="--y:140px;--step:.42"></div>
+            <div class="weldup-purlin" style="--y:180px;--step:.45"></div>
+            <div class="weldup-wall" style="--y:20px;--step:.52"></div>
+            <div class="weldup-wall" style="--y:220px;--step:.55"></div>
+            <div class="weldup-roof weldup-roof-left" style="--step:.63"></div>
+            <div class="weldup-roof weldup-roof-right" style="--step:.66"></div>
+            <div class="weldup-soffit" style="--y:14px;--step:.78"></div>
+            <div class="weldup-soffit" style="--y:226px;--step:.81"></div>
+          </div>
+          <div class="weldup-readout"><span>Build sequence</span><strong id="weldup-stage">Slab &amp; anchor bolts</strong></div>
+        </div>
+
+        <ol class="weldup-steps">
+          <li data-step=".08"><span>01</span> Slab &amp; anchor bolts set to the engineered drawings</li>
+          <li data-step=".22"><span>02</span> Red-iron columns welded plumb</li>
+          <li data-step=".34"><span>03</span> Rafters and purlins go up</li>
+          <li data-step=".52"><span>04</span> 26-gauge Royal panels and trim</li>
+          <li data-step=".78"><span>05</span> Boxed soffits, doors and final weld-out</li>
+        </ol>
+      </div>
+
+      <p class="weldup-footnote">Want to try your own width, length, roof style, colors and porches? <a href="designer.html">Open the 3D Building Designer</a>.</p>
     </div>
   </section>
 
@@ -651,7 +695,6 @@
           <p>Our focus is the structural steel and metal building erection — we don't pour concrete. We work with your concrete contractor to make sure anchor bolts are set correctly to the engineered drawings before the slab cures. If you need a concrete referral in Central Texas, we can usually point you to someone we've worked with.</p>
         </article>
         <article class="faq-card">
-<img src="assets/welding-action.jpg" alt="LR Mobile Welding on-site, MIG welding metal panel with sparks, in the Texas Hill Country" loading="lazy" width="1540" height="1200" />
           <h3>What sizes of metal buildings can you build?</h3>
           <p>We work with red-iron engineered buildings up to 60 feet wide and beyond on custom projects. Common spans are 30, 40, 50, and 60 feet wide with lengths from 40 to 200-plus feet depending on use. Whether it's a 24x30 backyard shop or a 60x120 commercial facility, we can put together a package that fits your property and your budget.</p>
         </article>
@@ -951,6 +994,37 @@
 </footer>
 
 <script src="js/meta-pixel.js" defer></script>
+
+<script>
+(function () {
+  var wrap = document.getElementById('weldup-wrap');
+  if (!wrap) return;
+  var model = document.getElementById('weldup-model');
+  var stage = document.getElementById('weldup-stage');
+  var steps = wrap.querySelectorAll('.weldup-steps li');
+  var names = ['Slab & anchor bolts', 'Columns going plumb', 'Rafters and purlins', 'Royal 26-gauge panels', 'Soffits, doors & trim'];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var queued = false;
+
+  function paint() {
+    queued = false;
+    var rect = wrap.getBoundingClientRect();
+    var p = reduce ? 1 : Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (rect.height + window.innerHeight)));
+    model.style.setProperty('--p', p.toFixed(3));
+    var index = 0;
+    for (var i = 0; i < steps.length; i++) {
+      var done = p >= parseFloat(steps[i].getAttribute('data-step'));
+      if (done) index = i;
+      steps[i].classList.toggle('is-done', done);
+    }
+    stage.textContent = names[index];
+  }
+  function queue() { if (!queued) { queued = true; window.requestAnimationFrame(paint); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  paint();
+})();
+</script>
 
 <script src="js/main.js" defer></script>
 </body>

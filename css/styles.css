@@ -236,12 +236,12 @@ input, select, textarea { font: inherit; color: inherit; }
 .primary-nav a:hover::after { transform: scaleX(1); }
 
 .header-cta { display: flex; align-items: center; gap: 14px; }
-.phone-link {
+.phone-link, .header-phone {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: var(--text-sm); font-weight: 600;
   color: rgba(255,255,255,.85);
 }
-.phone-link:hover { color: var(--ember-glow); }
+.phone-link:hover, .header-phone:hover { color: var(--ember-glow); }
 
 .nav-toggle { display: none; width: 40px; height: 40px; flex-direction: column; justify-content: center; gap: 5px; padding: 0 8px; }
 .nav-toggle span { display: block; height: 2px; background: #fff; transition: transform .25s ease, opacity .2s; }
@@ -824,4 +824,150 @@ input, select, textarea { font: inherit; color: inherit; }
 }
 @media (max-width: 480px) {
   .gallery-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Sticky call / 3D Designer bar (mobile-first) ---------- */
+body { padding-bottom: 64px; }
+.sticky-action-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  display: grid; grid-template-columns: 1.3fr 1fr; gap: 1px;
+  border-top: 2px solid var(--ember);
+  background: rgba(255,255,255,.12);
+  box-shadow: 0 -10px 28px rgba(0,0,0,.38);
+}
+.sticky-action {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 62px; padding: 10px 8px;
+  font-family: var(--font-display); font-weight: 600; font-size: 14px;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.sticky-action-call { background: var(--ember); color: #fff; }
+.sticky-action-designer { background: var(--steel-900); color: #fff; }
+.sticky-action:hover { filter: brightness(1.08); }
+.sticky-action svg { flex: 0 0 auto; }
+@media (min-width: 720px) {
+  body { padding-bottom: 0; }
+  .sticky-action-bar {
+    position: sticky; top: 72px; bottom: auto;
+    grid-template-columns: auto auto; justify-content: flex-end; gap: 10px;
+    padding: 0 clamp(20px, 4vw, 40px);
+    background: var(--ink); border-top: 0; border-bottom: 1px solid rgba(255,255,255,.08);
+    box-shadow: none;
+  }
+  .sticky-action { min-height: 42px; padding: 0 14px; font-size: 13px; }
+}
+
+/* ---------- Weld-up scroll build ---------- */
+.build-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-outline-dark { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+.btn-outline-dark:hover { background: var(--ink); color: #fff; }
+
+.section-weldup { background: var(--steel-900); color: #fff; }
+.section-weldup .section-title { color: #fff; }
+.section-weldup .section-lede { color: rgba(255,255,255,.72); }
+.section-weldup .eyebrow { color: rgba(255,255,255,.65); }
+.weldup-wrap { position: relative; min-height: 170vh; margin-top: clamp(24px, 4vw, 48px); }
+.weldup-viewport {
+  position: sticky; top: 84px;
+  height: min(62vh, 560px); min-height: 380px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  background: radial-gradient(circle at 50% 38%, #26303a 0%, #11161c 62%, #0a0d11 100%);
+  perspective: 1100px; perspective-origin: 50% 42%;
+}
+.weldup-viewport::before {
+  content: ""; position: absolute; inset: 0; opacity: .25; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.weldup-model {
+  --p: 0; --zoom: .72;
+  position: absolute; left: 50%; top: 52%;
+  width: 340px; height: 260px;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-35deg) scale(var(--zoom));
+}
+.weldup-slab {
+  position: absolute; left: 8px; top: 8px; width: 324px; height: 244px;
+  background: linear-gradient(135deg, #8d9196, #b9bdc1 48%, #7f858b);
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 22px 48px rgba(0,0,0,.55);
+  opacity: clamp(.25, calc(var(--p) * 6), 1);
+}
+.weldup-col {
+  position: absolute; left: var(--x); top: var(--y); width: 10px; height: 130px;
+  background: linear-gradient(90deg, #7e1f16, #d6462c 45%, #9a2a1e);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+  transform-origin: 50% 100%;
+  transform: rotateX(-90deg) scaleY(clamp(.02, calc((var(--p) - var(--step)) * 7), 1));
+}
+.weldup-beam-x {
+  position: absolute; left: 20px; top: var(--y); width: 300px; height: 9px;
+  background: linear-gradient(180deg, #e04c30, #8f251a);
+  transform-origin: 0 50%;
+  transform: translateZ(130px) scaleX(clamp(.02, calc((var(--p) - var(--step)) * 7), 1));
+}
+.weldup-beam-y {
+  position: absolute; left: var(--x); top: 20px; width: 9px; height: 220px;
+  background: linear-gradient(90deg, #e04c30, #8f251a);
+  transform-origin: 50% 0;
+  transform: translateZ(130px) scaleY(clamp(.02, calc((var(--p) - var(--step)) * 7), 1));
+}
+.weldup-purlin {
+  position: absolute; left: 20px; top: var(--y); width: 300px; height: 5px;
+  background: #a83322;
+  transform-origin: 0 50%;
+  transform: translateZ(136px) scaleX(clamp(.02, calc((var(--p) - var(--step)) * 7), 1));
+  opacity: clamp(0, calc((var(--p) - var(--step)) * 8), 1);
+}
+.weldup-wall {
+  position: absolute; left: 20px; top: var(--y); width: 300px; height: 130px;
+  background: linear-gradient(180deg, rgba(66,73,80,.92), rgba(38,44,50,.92));
+  border: 1px solid rgba(255,255,255,.18);
+  transform-origin: 50% 100%; transform: rotateX(-90deg);
+  opacity: clamp(0, calc((var(--p) - var(--step)) * 8), 1);
+}
+.weldup-roof {
+  position: absolute; top: 12px; width: 170px; height: 236px;
+  background: linear-gradient(115deg, rgba(158,161,163,.95), rgba(108,113,118,.95));
+  border: 1px solid rgba(255,255,255,.22);
+  opacity: clamp(0, calc((var(--p) - var(--step)) * 8), 1);
+}
+.weldup-roof-left { left: 0; transform-origin: 100% 50%; transform: translateZ(130px) rotateY(-16deg); }
+.weldup-roof-right { left: 170px; transform-origin: 0 50%; transform: translateZ(130px) rotateY(16deg); }
+.weldup-soffit {
+  position: absolute; left: 14px; top: var(--y); width: 312px; height: 12px;
+  background: #9ea1a3; border: 1px solid rgba(255,255,255,.35);
+  transform: translateZ(126px);
+  opacity: clamp(0, calc((var(--p) - var(--step)) * 8), 1);
+}
+.weldup-readout {
+  position: absolute; left: 14px; bottom: 14px; z-index: 2;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 14px;
+  background: rgba(15,17,19,.92); border-left: 3px solid var(--ember);
+  font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.6);
+}
+.weldup-readout strong {
+  font-family: var(--font-display); font-size: 16px; letter-spacing: .02em;
+  text-transform: uppercase; color: #fff;
+}
+.weldup-steps { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; }
+.weldup-steps li {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.5); font-size: 13px; line-height: 1.4;
+  transition: color .3s ease, border-color .3s ease, background .3s ease;
+}
+.weldup-steps li span { color: var(--ember); font-family: var(--font-display); font-weight: 700; }
+.weldup-steps li.is-done { color: #fff; border-color: rgba(232,115,44,.55); background: rgba(232,115,44,.08); }
+.weldup-footnote { margin-top: 24px; font-size: 13px; color: rgba(255,255,255,.7); }
+.weldup-footnote a { color: var(--ember-glow); border-bottom: 1px solid var(--ember); font-weight: 600; }
+@media (min-width: 760px) {
+  .weldup-model { --zoom: 1; }
+  .weldup-viewport { top: 124px; }
+  .weldup-wrap { min-height: 200vh; }
+  .weldup-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .weldup-steps li { flex-direction: column; gap: 6px; }
 }

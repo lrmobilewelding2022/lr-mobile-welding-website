@@ -29,7 +29,7 @@ lr-mobile-welding-site/
 ```bash
 cd lr-mobile-welding-site
 python3 -m http.server 5050
-# open http://localhost:5050
+# open the served site in your browser
 ```
 
 Any static file server works (Python, `npx serve`, Caddy, nginx).
